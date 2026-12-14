@@ -30,7 +30,7 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
 ### Etapa 1: para onde foi
 
 - [x] 1.1 Base: Git, `.gitignore` para dados pessoais, limpeza do modelo e Vitest
-- [ ] 1.2 Banco SQLite com migrações, contas e transações
+- [x] 1.2 Banco SQLite com migrações, contas e transações
 - [ ] 1.3 Cadastrar um gasto à mão e ver a lista
 - [ ] 1.4 Categorias e resumo do mês por categoria
 - [ ] 1.5 Importar OFX do Nubank e do Inter

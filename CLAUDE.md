@@ -12,7 +12,7 @@ O plano completo, com as etapas e os motivos das decisões, está em `docs/PLANO
 - Já programo em TypeScript e React, mas estou começando. Explique o porquê das decisões, sem pressa e sem jargão solto.
 - Faça um passo pequeno por vez. Antes de codar, diga em poucas linhas o que vai mudar e em quais arquivos.
 - Não adiante etapas do plano nem instale dependências sem me perguntar.
-- No fim de cada passo, diga como testar no app e sugira um commit. Só faça o commit se eu pedir.
+- No fim de cada passo, diga como testar no app e sugira um commit em inglês. Só faça o commit se eu pedir.
 
 ## Comandos
 
@@ -46,7 +46,7 @@ Regras:
 Estas regras não podem ser quebradas:
 
 1. Valores são inteiros em centavos (`R$ 10,50` é `1050`). Nunca use número decimal para dinheiro. Saída é negativa e entrada é positiva.
-2. Datas de transação são texto `AAAA-MM-DD`, sem horário, para o fuso não mudar o dia.
+2. Datas de transação são guardadas como texto `AAAA-MM-DD`, sem horário, para o fuso não mudar o dia e a ordenação funcionar. Na tela, aparecem sempre como `DD/MM/AAAA`.
 3. Compra no crédito conta como gasto na data da compra, não no pagamento da fatura.
 4. Pagar a fatura é transferência para o cartão, não é gasto.
 5. Transferência entre contas próprias não é gasto nem renda.

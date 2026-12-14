@@ -1,7 +1,21 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, dialog } from 'electron'
+import { mkdirSync } from 'fs'
 import { join } from 'path'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { abrirBanco } from './banco/abrirBanco'
+
+// Em desenvolvimento, usa outra pasta para nunca mexer nos dados reais.
+if (is.dev) {
+  app.setPath('userData', join(app.getPath('appData'), 'save-my-money-dev'))
+}
+
+function iniciarBanco(): void {
+  const pasta = app.getPath('userData')
+  mkdirSync(pasta, { recursive: true })
+  const banco = abrirBanco(join(pasta, 'save-my-money.db'))
+  app.on('will-quit', () => banco.close())
+}
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -33,6 +47,16 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  try {
+    iniciarBanco()
+  } catch (erro) {
+    // Sem banco, nada seria salvo. Melhor avisar e fechar.
+    const motivo = erro instanceof Error ? erro.message : 'Erro desconhecido.'
+    dialog.showErrorBox('Não foi possível abrir o banco de dados', motivo)
+    app.exit(1)
+    return
+  }
+
   // F12 abre o DevTools em desenvolvimento; no app instalado, bloqueia o Ctrl+R.
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
