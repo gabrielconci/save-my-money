@@ -19,6 +19,9 @@ const gasto = {
   valorCentavos: -1050
 }
 
+// O que o banco acrescenta a um gasto anotado à mão.
+const aMao = { importada: false, transferencia: false }
+
 let banco: DatabaseSync
 
 beforeEach(() => {
@@ -61,7 +64,8 @@ describe('migrações', () => {
         categoriaId: null,
         data: '2026-01-10',
         descricao: 'Gasto antigo fictício',
-        valorCentavos: -3590
+        valorCentavos: -3590,
+        ...aMao
       }
     ])
     antigo.close()
@@ -105,8 +109,8 @@ describe('transações', () => {
     const antiga = criarTransacao(banco, gasto)
     const recente = criarTransacao(banco, { ...gasto, data: '2026-01-31', valorCentavos: 500000 })
     expect(listarTransacoes(banco, '2026-01')).toEqual([
-      { ...gasto, id: recente, data: '2026-01-31', valorCentavos: 500000 },
-      { ...gasto, id: antiga }
+      { ...gasto, ...aMao, id: recente, data: '2026-01-31', valorCentavos: 500000 },
+      { ...gasto, ...aMao, id: antiga }
     ])
   })
 
@@ -138,8 +142,8 @@ describe('editar e excluir gastos', () => {
     }
     expect(atualizarGasto(banco, id, corrigido)).toBe(true)
     expect(listarTransacoes(banco, '2026-01')).toEqual([
-      { ...corrigido, id },
-      { ...gasto, id: outro }
+      { ...corrigido, ...aMao, id },
+      { ...gasto, ...aMao, id: outro }
     ])
   })
 
@@ -147,7 +151,7 @@ describe('editar e excluir gastos', () => {
     const outro = criarTransacao(banco, gasto)
     const id = criarTransacao(banco, gasto)
     expect(excluirGasto(banco, id)).toBe(true)
-    expect(listarTransacoes(banco, '2026-01')).toEqual([{ ...gasto, id: outro }])
+    expect(listarTransacoes(banco, '2026-01')).toEqual([{ ...gasto, ...aMao, id: outro }])
   })
 
   test('avisa quando o gasto não existe', () => {

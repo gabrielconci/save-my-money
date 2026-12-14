@@ -21,6 +21,10 @@ export interface Transacao {
   descricao: string
   /** Inteiro em centavos: saída é negativa e entrada é positiva. */
   valorCentavos: number
+  /** Veio do extrato. Se não, foi anotada à mão. */
+  importada: boolean
+  /** Só muda o dinheiro de lugar: não é gasto nem renda. */
+  transferencia: boolean
 }
 
 /** O gasto como foi digitado. O main confere e converte o valor. */

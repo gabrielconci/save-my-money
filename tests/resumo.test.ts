@@ -15,7 +15,9 @@ function transacao(categoriaId: number | null, valorCentavos: number): Transacao
     categoriaId,
     data: '2026-01-15',
     descricao: 'Teste fictício',
-    valorCentavos
+    valorCentavos,
+    importada: false,
+    transferencia: false
   }
 }
 
@@ -49,6 +51,11 @@ describe('resumirGastos', () => {
       totalCentavos: 0,
       categorias: []
     })
+  })
+
+  test('não conta transferências', () => {
+    const fatura = { ...transacao(null, -90000), transferencia: true }
+    expect(resumirGastos([fatura, transacao(1, -1000)], categorias).totalCentavos).toBe(-1000)
   })
 
   test('mês vazio tem total zero', () => {

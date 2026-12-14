@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { emTransacao } from './emTransacao'
 
 // A posição na lista é o número da migração: a primeira é a 1.
 // Nunca altere uma migração que já rodou. Para mudar a estrutura, acrescente outra no fim.
@@ -50,6 +51,16 @@ export const migracoes: readonly string[] = [
     ('Lazer'),
     ('Educação'),
     ('Outros');
+  `,
+  `
+  -- O código do banco para o lançamento. NULL significa "anotado à mão".
+  ALTER TABLE transacoes ADD COLUMN identificador TEXT CHECK (trim(identificador) <> '');
+
+  ALTER TABLE transacoes ADD COLUMN transferencia INTEGER NOT NULL DEFAULT 0
+    CHECK (transferencia IN (0, 1));
+
+  -- Impede importar o mesmo lançamento duas vezes. O SQLite aceita vários NULL.
+  CREATE UNIQUE INDEX transacoes_importadas ON transacoes (conta_id, identificador);
   `
 ]
 
@@ -66,14 +77,9 @@ export function migrar(banco: DatabaseSync, lista: readonly string[] = migracoes
 
   for (let versao = versaoAtual + 1; versao <= lista.length; versao++) {
     // A estrutura e o número da versão mudam juntos, ou nada muda.
-    banco.exec('BEGIN')
-    try {
+    emTransacao(banco, () => {
       banco.exec(lista[versao - 1])
       banco.exec(`PRAGMA user_version = ${versao}`)
-      banco.exec('COMMIT')
-    } catch (erro) {
-      if (banco.isTransaction) banco.exec('ROLLBACK')
-      throw erro
-    }
+    })
   }
 }

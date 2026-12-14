@@ -35,7 +35,7 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
 - [x] 1.4 Categorias e resumo do mês por categoria
 - [ ] 1.5 Importar OFX do Nubank e do Inter
   - [x] 1.5a Leitor do arquivo OFX
-  - [ ] 1.5b Salvar lançamentos importados sem duplicar e marcar transferências
+  - [x] 1.5b Salvar lançamentos importados sem duplicar e marcar transferências
   - [ ] 1.5c Tela: escolher o arquivo, conferir a prévia e salvar
 - [ ] 1.6 Importar CSV do Mercado Pago
 - [ ] 1.7 Importar fatura em PDF: primeiro o Nubank, depois o Inter

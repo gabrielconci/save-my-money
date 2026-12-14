@@ -1,6 +1,6 @@
 import type { Categoria, Resumo, Transacao } from '../../compartilhado/tipos'
 
-/** Soma os gastos por categoria, do maior para o menor. Entradas não contam. */
+/** Soma os gastos por categoria, do maior para o menor. Entradas e transferências não contam. */
 export function resumirGastos(
   transacoes: readonly Transacao[],
   categorias: readonly Categoria[]
@@ -8,8 +8,8 @@ export function resumirGastos(
   const totais = new Map<number | null, number>()
   let totalCentavos = 0
 
-  for (const { categoriaId, valorCentavos } of transacoes) {
-    if (valorCentavos >= 0) continue
+  for (const { categoriaId, valorCentavos, transferencia } of transacoes) {
+    if (valorCentavos >= 0 || transferencia) continue
     totais.set(categoriaId, (totais.get(categoriaId) ?? 0) + valorCentavos)
     totalCentavos += valorCentavos
   }
