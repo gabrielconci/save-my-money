@@ -1,7 +1,7 @@
-export {}
+import type { Api } from '../compartilhado/tipos'
 
 declare global {
   interface Window {
-    api: Record<string, never>
+    api: Api
   }
 }

@@ -1,6 +1,13 @@
 :root {
+  color-scheme: dark;
   --color-background: #1b1b1f;
+  --color-surface: #26262c;
+  --color-border: #44444d;
   --color-text: rgba(255, 255, 245, 0.86);
+  --color-text-soft: rgba(235, 235, 245, 0.65);
+  --color-primary: #2f7d5b;
+  --color-danger: #b3403a;
+  --color-error: #ff9a92;
 }
 
 *,

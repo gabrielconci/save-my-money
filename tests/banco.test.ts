@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { abrirBanco } from '../src/main/banco/abrirBanco'
 import { listarContas } from '../src/main/banco/contas'
 import { lerVersao, migracoes, migrar } from '../src/main/banco/migracoes'
-import { criarTransacao, listarTransacoes } from '../src/main/banco/transacoes'
+import {
+  atualizarGasto,
+  criarTransacao,
+  excluirGasto,
+  listarTransacoes
+} from '../src/main/banco/transacoes'
 
 const gasto = {
   contaId: 1,
@@ -77,5 +82,37 @@ describe('transações', () => {
   ])('recusa %s', (_, mudanca) => {
     expect(() => criarTransacao(banco, { ...gasto, ...mudanca })).toThrow()
     expect(listarTransacoes(banco)).toEqual([])
+  })
+})
+
+describe('editar e excluir gastos', () => {
+  test('edita só o gasto escolhido', () => {
+    const outro = criarTransacao(banco, gasto)
+    const id = criarTransacao(banco, gasto)
+    const corrigido = { ...gasto, contaId: 4, descricao: 'Farmácia fictícia', valorCentavos: -2000 }
+    expect(atualizarGasto(banco, id, corrigido)).toBe(true)
+    expect(listarTransacoes(banco)).toEqual([
+      { ...corrigido, id },
+      { ...gasto, id: outro }
+    ])
+  })
+
+  test('exclui só o gasto escolhido', () => {
+    const outro = criarTransacao(banco, gasto)
+    const id = criarTransacao(banco, gasto)
+    expect(excluirGasto(banco, id)).toBe(true)
+    expect(listarTransacoes(banco)).toEqual([{ ...gasto, id: outro }])
+  })
+
+  test('avisa quando o gasto não existe', () => {
+    expect(atualizarGasto(banco, 999, gasto)).toBe(false)
+    expect(excluirGasto(banco, 999)).toBe(false)
+  })
+
+  test('não mexe em entradas', () => {
+    const id = criarTransacao(banco, { ...gasto, valorCentavos: 500000 })
+    expect(atualizarGasto(banco, id, gasto)).toBe(false)
+    expect(excluirGasto(banco, id)).toBe(false)
+    expect(listarTransacoes(banco)).toHaveLength(1)
   })
 })

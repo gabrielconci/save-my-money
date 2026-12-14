@@ -1,10 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-
-export interface Conta {
-  id: number
-  nome: string
-  tipo: 'corrente' | 'cartao'
-}
+import type { Conta } from '../../compartilhado/tipos'
 
 export function listarContas(banco: DatabaseSync): Conta[] {
   return banco.prepare('SELECT id, nome, tipo FROM contas ORDER BY id').all() as unknown as Conta[]

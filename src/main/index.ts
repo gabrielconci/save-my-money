@@ -4,6 +4,10 @@ import { join } from 'path'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { abrirBanco } from './banco/abrirBanco'
+import { registrarIpc } from './ipc'
+
+// Mostra o campo de data em DD/MM/AAAA, mesmo se o sistema estiver em outro idioma.
+app.commandLine.appendSwitch('lang', 'pt-BR')
 
 // Em desenvolvimento, usa outra pasta para nunca mexer nos dados reais.
 if (is.dev) {
@@ -15,6 +19,7 @@ function iniciarBanco(): void {
   mkdirSync(pasta, { recursive: true })
   const banco = abrirBanco(join(pasta, 'save-my-money.db'))
   app.on('will-quit', () => banco.close())
+  registrarIpc(banco)
 }
 
 function createWindow(): void {
