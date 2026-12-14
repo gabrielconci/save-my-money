@@ -33,21 +33,27 @@ describe('validarGasto', () => {
     valor: '35,90',
     descricao: '  Lanche fictício ',
     contaId: 4,
+    categoriaId: 2,
     data: '2026-01-15'
   }
   const validar = (dados: unknown): ReturnType<typeof validarGasto> =>
-    validarGasto(dados, [1, 4], '2026-01-15')
+    validarGasto(dados, { contas: [1, 4], categorias: [2], hoje: '2026-01-15' })
 
   test('converte em saída negativa e tira os espaços da descrição', () => {
     expect(validar(digitado)).toEqual({
       ok: true,
       gasto: {
         contaId: 4,
+        categoriaId: 2,
         data: '2026-01-15',
         descricao: 'Lanche fictício',
         valorCentavos: -3590
       }
     })
+  })
+
+  test('aceita gasto sem categoria', () => {
+    expect(validar({ ...digitado, categoriaId: null }).ok).toBe(true)
   })
 
   test.each([
@@ -57,6 +63,8 @@ describe('validarGasto', () => {
     ['descrição vazia', { descricao: '  ' }, 'descrição'],
     ['descrição longa demais', { descricao: 'a'.repeat(201) }, '200'],
     ['conta inexistente', { contaId: 2 }, 'conta'],
+    ['categoria inexistente', { categoriaId: 3 }, 'categoria'],
+    ['categoria que não veio', { categoriaId: undefined }, 'categoria'],
     ['data vazia', { data: '' }, 'data válida'],
     ['data inexistente', { data: '2025-02-30' }, 'data válida'],
     ['ano incompleto', { data: '0026-01-15' }, 'data válida'],

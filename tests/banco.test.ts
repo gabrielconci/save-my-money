@@ -1,6 +1,7 @@
-import type { DatabaseSync } from 'node:sqlite'
+import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { abrirBanco } from '../src/main/banco/abrirBanco'
+import { listarCategorias } from '../src/main/banco/categorias'
 import { listarContas } from '../src/main/banco/contas'
 import { lerVersao, migracoes, migrar } from '../src/main/banco/migracoes'
 import {
@@ -12,6 +13,7 @@ import {
 
 const gasto = {
   contaId: 1,
+  categoriaId: null,
   data: '2026-01-15',
   descricao: 'Mercado fictício',
   valorCentavos: -1050
@@ -38,12 +40,39 @@ describe('migrações', () => {
     ])
   })
 
+  test('cria as dez categorias', () => {
+    const nomes = listarCategorias(banco).map(({ nome }) => nome)
+    expect(nomes).toHaveLength(10)
+    expect(nomes[0]).toBe('Alimentação')
+    expect(nomes[9]).toBe('Outros')
+  })
+
+  test('atualiza um banco da versão 1 sem perder os gastos', () => {
+    const antigo = new DatabaseSync(':memory:')
+    migrar(antigo, migracoes.slice(0, 1))
+    antigo.exec(`INSERT INTO transacoes (conta_id, data, descricao, valor_centavos)
+                 VALUES (4, '2026-01-10', 'Gasto antigo fictício', -3590)`)
+    migrar(antigo)
+    expect(lerVersao(antigo)).toBe(migracoes.length)
+    expect(listarTransacoes(antigo, '2026-01')).toEqual([
+      {
+        id: 1,
+        contaId: 4,
+        categoriaId: null,
+        data: '2026-01-10',
+        descricao: 'Gasto antigo fictício',
+        valorCentavos: -3590
+      }
+    ])
+    antigo.close()
+  })
+
   test('rodar de novo não muda nem duplica nada', () => {
     criarTransacao(banco, gasto)
     migrar(banco)
     expect(lerVersao(banco)).toBe(migracoes.length)
     expect(listarContas(banco)).toHaveLength(5)
-    expect(listarTransacoes(banco)).toHaveLength(1)
+    expect(listarTransacoes(banco, '2026-01')).toHaveLength(1)
   })
 
   test('desfaz por inteiro uma migração que falha', () => {
@@ -62,11 +91,21 @@ describe('migrações', () => {
 })
 
 describe('transações', () => {
+  test('lista só o mês pedido, do primeiro ao último dia', () => {
+    for (const data of ['2025-12-31', '2026-01-01', '2026-01-31', '2026-02-01']) {
+      criarTransacao(banco, { ...gasto, data })
+    }
+    expect(listarTransacoes(banco, '2026-01').map(({ data }) => data)).toEqual([
+      '2026-01-31',
+      '2026-01-01'
+    ])
+  })
+
   test('salva e lista da mais recente para a mais antiga', () => {
     const antiga = criarTransacao(banco, gasto)
-    const recente = criarTransacao(banco, { ...gasto, data: '2026-02-01', valorCentavos: 500000 })
-    expect(listarTransacoes(banco)).toEqual([
-      { ...gasto, id: recente, data: '2026-02-01', valorCentavos: 500000 },
+    const recente = criarTransacao(banco, { ...gasto, data: '2026-01-31', valorCentavos: 500000 })
+    expect(listarTransacoes(banco, '2026-01')).toEqual([
+      { ...gasto, id: recente, data: '2026-01-31', valorCentavos: 500000 },
       { ...gasto, id: antiga }
     ])
   })
@@ -78,10 +117,11 @@ describe('transações', () => {
     ['data em outro formato', { data: '15/01/2026' }],
     ['data com horário', { data: '2026-01-15 10:00' }],
     ['descrição vazia', { descricao: '  ' }],
-    ['conta inexistente', { contaId: 999 }]
+    ['conta inexistente', { contaId: 999 }],
+    ['categoria inexistente', { categoriaId: 999 }]
   ])('recusa %s', (_, mudanca) => {
     expect(() => criarTransacao(banco, { ...gasto, ...mudanca })).toThrow()
-    expect(listarTransacoes(banco)).toEqual([])
+    expect(listarTransacoes(banco, '2026-01')).toEqual([])
   })
 })
 
@@ -89,9 +129,15 @@ describe('editar e excluir gastos', () => {
   test('edita só o gasto escolhido', () => {
     const outro = criarTransacao(banco, gasto)
     const id = criarTransacao(banco, gasto)
-    const corrigido = { ...gasto, contaId: 4, descricao: 'Farmácia fictícia', valorCentavos: -2000 }
+    const corrigido = {
+      ...gasto,
+      contaId: 4,
+      categoriaId: 5,
+      descricao: 'Farmácia fictícia',
+      valorCentavos: -2000
+    }
     expect(atualizarGasto(banco, id, corrigido)).toBe(true)
-    expect(listarTransacoes(banco)).toEqual([
+    expect(listarTransacoes(banco, '2026-01')).toEqual([
       { ...corrigido, id },
       { ...gasto, id: outro }
     ])
@@ -101,7 +147,7 @@ describe('editar e excluir gastos', () => {
     const outro = criarTransacao(banco, gasto)
     const id = criarTransacao(banco, gasto)
     expect(excluirGasto(banco, id)).toBe(true)
-    expect(listarTransacoes(banco)).toEqual([{ ...gasto, id: outro }])
+    expect(listarTransacoes(banco, '2026-01')).toEqual([{ ...gasto, id: outro }])
   })
 
   test('avisa quando o gasto não existe', () => {
@@ -113,6 +159,6 @@ describe('editar e excluir gastos', () => {
     const id = criarTransacao(banco, { ...gasto, valorCentavos: 500000 })
     expect(atualizarGasto(banco, id, gasto)).toBe(false)
     expect(excluirGasto(banco, id)).toBe(false)
-    expect(listarTransacoes(banco)).toHaveLength(1)
+    expect(listarTransacoes(banco, '2026-01')).toHaveLength(1)
   })
 })

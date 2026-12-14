@@ -1,20 +1,29 @@
 import { useRef, useState } from 'react'
 import { hoje } from '../../../compartilhado/hoje'
-import type { Conta, Transacao } from '../../../compartilhado/tipos'
+import type { Categoria, Conta, Transacao } from '../../../compartilhado/tipos'
 import { formatarCentavos, nomeDaConta } from '../formatar'
 
 interface Props {
   contas: Conta[]
+  categorias: Categoria[]
   /** O gasto que está sendo corrigido, ou null para anotar um novo. */
   emEdicao: Transacao | null
-  aoSalvar: () => void
+  /** Recebe a data do gasto salvo, em AAAA-MM-DD. */
+  aoSalvar: (data: string) => void
   aoCancelar: () => void
 }
 
-function FormularioGasto({ contas, emEdicao, aoSalvar, aoCancelar }: Props): React.JSX.Element {
+function FormularioGasto({
+  contas,
+  categorias,
+  emEdicao,
+  aoSalvar,
+  aoCancelar
+}: Props): React.JSX.Element {
   const [valor, setValor] = useState(emEdicao ? formatarCentavos(emEdicao.valorCentavos) : '')
   const [descricao, setDescricao] = useState(emEdicao?.descricao ?? '')
   const [contaId, setContaId] = useState(emEdicao ? String(emEdicao.contaId) : '')
+  const [categoriaId, setCategoriaId] = useState(String(emEdicao?.categoriaId ?? ''))
   // null significa "hoje", para a data não ficar velha se o app passar a noite aberto.
   const [dataEscolhida, setDataEscolhida] = useState<string | null>(emEdicao?.data ?? null)
   const [erro, setErro] = useState('')
@@ -27,7 +36,13 @@ function FormularioGasto({ contas, emEdicao, aoSalvar, aoCancelar }: Props): Rea
     evento.preventDefault()
     setSalvando(true)
     try {
-      const gasto = { valor, descricao, contaId: Number(contaId), data }
+      const gasto = {
+        valor,
+        descricao,
+        contaId: Number(contaId),
+        categoriaId: categoriaId === '' ? null : Number(categoriaId),
+        data
+      }
       const resultado = emEdicao
         ? await window.api.editarGasto(emEdicao.id, gasto)
         : await window.api.criarGasto(gasto)
@@ -41,9 +56,10 @@ function FormularioGasto({ contas, emEdicao, aoSalvar, aoCancelar }: Props): Rea
       setErro('')
       setValor('')
       setDescricao('')
+      setCategoriaId('')
       setDataEscolhida(null)
       campoValor.current?.focus()
-      aoSalvar()
+      aoSalvar(data)
     } catch {
       setErro('Não foi possível salvar o gasto.')
     } finally {
@@ -76,6 +92,21 @@ function FormularioGasto({ contas, emEdicao, aoSalvar, aoCancelar }: Props): Rea
             value={descricao}
             onChange={(evento) => setDescricao(evento.target.value)}
           />
+        </label>
+        <label>
+          Categoria
+          <select
+            name="categoria"
+            value={categoriaId}
+            onChange={(evento) => setCategoriaId(evento.target.value)}
+          >
+            <option value="">Sem categoria</option>
+            {categorias.map((categoria) => (
+              <option key={categoria.id} value={categoria.id}>
+                {categoria.nome}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           Conta ou cartão

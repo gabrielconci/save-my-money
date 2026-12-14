@@ -7,9 +7,16 @@ export function criarTransacao(banco: DatabaseSync, transacao: NovaTransacao): n
   // Os "?" enviam os valores separados do SQL, então um texto nunca vira comando.
   const resultado = banco
     .prepare(
-      'INSERT INTO transacoes (conta_id, data, descricao, valor_centavos) VALUES (?, ?, ?, ?)'
+      `INSERT INTO transacoes (conta_id, categoria_id, data, descricao, valor_centavos)
+       VALUES (?, ?, ?, ?, ?)`
     )
-    .run(transacao.contaId, transacao.data, transacao.descricao, transacao.valorCentavos)
+    .run(
+      transacao.contaId,
+      transacao.categoriaId,
+      transacao.data,
+      transacao.descricao,
+      transacao.valorCentavos
+    )
   return Number(resultado.lastInsertRowid)
 }
 
@@ -17,10 +24,10 @@ export function criarTransacao(banco: DatabaseSync, transacao: NovaTransacao): n
 export function atualizarGasto(banco: DatabaseSync, id: number, gasto: NovaTransacao): boolean {
   const resultado = banco
     .prepare(
-      `UPDATE transacoes SET conta_id = ?, data = ?, descricao = ?, valor_centavos = ?
+      `UPDATE transacoes SET conta_id = ?, categoria_id = ?, data = ?, descricao = ?, valor_centavos = ?
        WHERE id = ? AND valor_centavos < 0`
     )
-    .run(gasto.contaId, gasto.data, gasto.descricao, gasto.valorCentavos, id)
+    .run(gasto.contaId, gasto.categoriaId, gasto.data, gasto.descricao, gasto.valorCentavos, id)
   return Number(resultado.changes) === 1
 }
 
@@ -32,13 +39,15 @@ export function excluirGasto(banco: DatabaseSync, id: number): boolean {
   return Number(resultado.changes) === 1
 }
 
-/** Da mais recente para a mais antiga. */
-export function listarTransacoes(banco: DatabaseSync): Transacao[] {
+/** As transações de um mês (AAAA-MM), da mais recente para a mais antiga. */
+export function listarTransacoes(banco: DatabaseSync, mes: string): Transacao[] {
   return banco
     .prepare(
-      `SELECT id, conta_id AS contaId, data, descricao, valor_centavos AS valorCentavos
+      `SELECT id, conta_id AS contaId, categoria_id AS categoriaId, data, descricao,
+              valor_centavos AS valorCentavos
        FROM transacoes
+       WHERE data BETWEEN ? AND ?
        ORDER BY data DESC, id DESC`
     )
-    .all() as unknown as Transacao[]
+    .all(`${mes}-01`, `${mes}-31`) as unknown as Transacao[]
 }

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import type { Conta, Transacao } from '../../../compartilhado/tipos'
+import type { Categoria, Conta, Transacao } from '../../../compartilhado/tipos'
 import { formatarData, formatarValor, nomeDaConta } from '../formatar'
 
 interface Props {
   contas: Conta[]
+  categorias: Categoria[]
   transacoes: Transacao[]
   idEmEdicao: number | null
   aoEditar: (transacao: Transacao) => void
@@ -12,6 +13,7 @@ interface Props {
 
 function ListaTransacoes({
   contas,
+  categorias,
   transacoes,
   idEmEdicao,
   aoEditar,
@@ -19,7 +21,7 @@ function ListaTransacoes({
 }: Props): React.JSX.Element {
   const [idParaExcluir, setIdParaExcluir] = useState<number | null>(null)
 
-  if (transacoes.length === 0) return <p className="vazio">Nenhum gasto anotado ainda.</p>
+  if (transacoes.length === 0) return <p className="vazio">Nenhum gasto neste mês.</p>
 
   return (
     <table>
@@ -27,6 +29,7 @@ function ListaTransacoes({
         <tr>
           <th>Data</th>
           <th>Descrição</th>
+          <th>Categoria</th>
           <th>Conta</th>
           <th className="valor">Valor</th>
           <th className="botoes">Ações</th>
@@ -35,10 +38,12 @@ function ListaTransacoes({
       <tbody>
         {transacoes.map((transacao) => {
           const conta = contas.find(({ id }) => id === transacao.contaId)
+          const categoria = categorias.find(({ id }) => id === transacao.categoriaId)
           return (
             <tr key={transacao.id} className={transacao.id === idEmEdicao ? 'em-edicao' : ''}>
               <td>{formatarData(transacao.data)}</td>
               <td className="descricao">{transacao.descricao}</td>
+              <td className={categoria ? '' : 'vazio'}>{categoria?.nome ?? 'Sem categoria'}</td>
               <td>{conta && nomeDaConta(conta)}</td>
               <td className="valor">{formatarValor(transacao.valorCentavos)}</td>
               <td className="botoes">

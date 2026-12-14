@@ -32,7 +32,7 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
 - [x] 1.1 Base: Git, `.gitignore` para dados pessoais, limpeza do modelo e Vitest
 - [x] 1.2 Banco SQLite com migrações, contas e transações
 - [x] 1.3 Cadastrar um gasto à mão e ver a lista
-- [ ] 1.4 Categorias e resumo do mês por categoria
+- [x] 1.4 Categorias e resumo do mês por categoria
 - [ ] 1.5 Importar OFX do Nubank e do Inter
 - [ ] 1.6 Importar CSV do Mercado Pago
 - [ ] 1.7 Importar fatura em PDF: primeiro o Nubank, depois o Inter

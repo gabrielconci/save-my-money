@@ -3,6 +3,12 @@ import { lerValor } from './lerValor'
 
 type Validacao = { ok: true; gasto: NovaTransacao } | { ok: false; erro: string }
 
+interface Contexto {
+  contas: readonly number[]
+  categorias: readonly number[]
+  hoje: string
+}
+
 const DATA_MINIMA = '2000-01-01'
 const TAMANHO_MAXIMO_DA_DESCRICAO = 200
 
@@ -14,13 +20,9 @@ function dataExiste(data: string): boolean {
 }
 
 /** Confere o que veio da tela. Recebe "unknown" porque os tipos não existem com o app rodando. */
-export function validarGasto(
-  dados: unknown,
-  contasExistentes: readonly number[],
-  dataDeHoje: string
-): Validacao {
+export function validarGasto(dados: unknown, contexto: Contexto): Validacao {
   if (typeof dados !== 'object' || dados === null) return { ok: false, erro: 'Gasto inválido.' }
-  const { valor, descricao, contaId, data } = dados as Record<string, unknown>
+  const { valor, descricao, contaId, categoriaId, data } = dados as Record<string, unknown>
 
   const centavos = typeof valor === 'string' ? lerValor(valor) : null
   if (centavos === null) return { ok: false, erro: 'Digite o valor com vírgula.' }
@@ -35,14 +37,24 @@ export function validarGasto(
     }
   }
 
-  if (typeof contaId !== 'number' || !contasExistentes.includes(contaId)) {
+  if (typeof contaId !== 'number' || !contexto.contas.includes(contaId)) {
     return { ok: false, erro: 'Escolha a conta ou o cartão.' }
+  }
+
+  if (
+    categoriaId !== null &&
+    (typeof categoriaId !== 'number' || !contexto.categorias.includes(categoriaId))
+  ) {
+    return { ok: false, erro: 'Escolha uma categoria da lista.' }
   }
 
   if (typeof data !== 'string' || !dataExiste(data) || data < DATA_MINIMA) {
     return { ok: false, erro: 'Digite uma data válida.' }
   }
-  if (data > dataDeHoje) return { ok: false, erro: 'A data não pode estar no futuro.' }
+  if (data > contexto.hoje) return { ok: false, erro: 'A data não pode estar no futuro.' }
 
-  return { ok: true, gasto: { contaId, data, descricao: texto, valorCentavos: -centavos } }
+  return {
+    ok: true,
+    gasto: { contaId, categoriaId, data, descricao: texto, valorCentavos: -centavos }
+  }
 }

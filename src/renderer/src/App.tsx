@@ -1,30 +1,57 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { Conta, Transacao } from '../../compartilhado/tipos'
+import { useEffect, useState } from 'react'
+import { hoje } from '../../compartilhado/hoje'
+import type { Categoria, Conta, DadosDoMes, Transacao } from '../../compartilhado/tipos'
 import FormularioGasto from './components/FormularioGasto'
 import ListaTransacoes from './components/ListaTransacoes'
+import ResumoMes from './components/ResumoMes'
+import SeletorMes from './components/SeletorMes'
 
 function App(): React.JSX.Element {
   const [contas, setContas] = useState<Conta[]>([])
-  const [transacoes, setTransacoes] = useState<Transacao[] | null>(null)
+  const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [mes, setMes] = useState(() => hoje().slice(0, 7))
+  const [dados, setDados] = useState<DadosDoMes | null>(null)
+  // Aumentar este número faz o efeito abaixo buscar o mês de novo.
+  const [atualizacao, setAtualizacao] = useState(0)
   const [emEdicao, setEmEdicao] = useState<Transacao | null>(null)
   const [erro, setErro] = useState('')
 
-  const recarregar = useCallback(
-    (): Promise<void> =>
-      window.api
-        .listarTransacoes()
-        .then(setTransacoes)
-        .catch(() => setErro('Não foi possível carregar os gastos.')),
-    []
-  )
+  useEffect(() => {
+    Promise.all([window.api.listarContas(), window.api.listarCategorias()])
+      .then(([contas, categorias]) => {
+        setContas(contas)
+        setCategorias(categorias)
+      })
+      .catch(() => setErro('Não foi possível carregar as contas e categorias.'))
+  }, [])
 
   useEffect(() => {
+    // Se o mês mudar antes de a resposta chegar, a resposta antiga é ignorada.
+    let ignorar = false
     window.api
-      .listarContas()
-      .then(setContas)
-      .catch(() => setErro('Não foi possível carregar as contas.'))
+      .carregarMes(mes)
+      .then((novos) => {
+        if (!ignorar) setDados(novos)
+      })
+      .catch(() => {
+        if (!ignorar) setErro('Não foi possível carregar os gastos.')
+      })
+    return () => {
+      ignorar = true
+    }
+  }, [mes, atualizacao])
+
+  function recarregar(): void {
+    setAtualizacao((numero) => numero + 1)
+  }
+
+  function aoSalvar(data: string): void {
+    setErro('')
+    setEmEdicao(null)
+    // Vai para o mês do gasto, para ele não parecer ter sumido.
+    setMes(data.slice(0, 7))
     recarregar()
-  }, [recarregar])
+  }
 
   async function excluir(id: number): Promise<void> {
     try {
@@ -34,7 +61,7 @@ function App(): React.JSX.Element {
     } catch {
       setErro('Não foi possível excluir o gasto.')
     }
-    await recarregar()
+    recarregar()
   }
 
   return (
@@ -45,11 +72,9 @@ function App(): React.JSX.Element {
       <FormularioGasto
         key={emEdicao?.id ?? 'novo'}
         contas={contas}
+        categorias={categorias}
         emEdicao={emEdicao}
-        aoSalvar={() => {
-          setEmEdicao(null)
-          recarregar()
-        }}
+        aoSalvar={aoSalvar}
         aoCancelar={() => setEmEdicao(null)}
       />
 
@@ -59,14 +84,20 @@ function App(): React.JSX.Element {
         </p>
       )}
 
-      {transacoes && (
-        <ListaTransacoes
-          contas={contas}
-          transacoes={transacoes}
-          idEmEdicao={emEdicao?.id ?? null}
-          aoEditar={setEmEdicao}
-          aoExcluir={excluir}
-        />
+      <SeletorMes mes={mes} aoMudar={setMes} />
+
+      {dados?.mes === mes && (
+        <>
+          {dados.resumo.categorias.length > 0 && <ResumoMes resumo={dados.resumo} />}
+          <ListaTransacoes
+            contas={contas}
+            categorias={categorias}
+            transacoes={dados.transacoes}
+            idEmEdicao={emEdicao?.id ?? null}
+            aoEditar={setEmEdicao}
+            aoExcluir={excluir}
+          />
+        </>
       )}
     </main>
   )

@@ -29,6 +29,27 @@ export const migracoes: readonly string[] = [
     ('Mercado Pago', 'corrente'),
     ('Nubank', 'cartao'),
     ('Inter', 'cartao');
+  `,
+  `
+  CREATE TABLE categorias (
+    id INTEGER PRIMARY KEY,
+    nome TEXT NOT NULL UNIQUE CHECK (trim(nome) <> '')
+  ) STRICT;
+
+  -- NULL significa "sem categoria", como ficam os gastos que já existiam.
+  ALTER TABLE transacoes ADD COLUMN categoria_id INTEGER REFERENCES categorias (id);
+
+  INSERT INTO categorias (nome) VALUES
+    ('Alimentação'),
+    ('Mercado'),
+    ('Moradia'),
+    ('Transporte'),
+    ('Saúde'),
+    ('Assinaturas'),
+    ('Compras'),
+    ('Lazer'),
+    ('Educação'),
+    ('Outros');
   `
 ]
 
