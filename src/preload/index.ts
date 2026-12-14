@@ -8,7 +8,13 @@ const api: Api = {
   carregarMes: (mes) => ipcRenderer.invoke('mes:carregar', mes),
   criarGasto: (gasto) => ipcRenderer.invoke('gastos:criar', gasto),
   editarGasto: (id, gasto) => ipcRenderer.invoke('gastos:editar', id, gasto),
-  excluirGasto: (id) => ipcRenderer.invoke('gastos:excluir', id)
+  excluirGasto: (id) => ipcRenderer.invoke('gastos:excluir', id),
+  classificarImportada: (id, classificacao) =>
+    ipcRenderer.invoke('transacoes:classificar', id, classificacao),
+  escolherExtrato: () => ipcRenderer.invoke('importacao:escolherArquivo'),
+  escolherContaDoExtrato: (contaId) => ipcRenderer.invoke('importacao:escolherConta', contaId),
+  salvarExtrato: (transferencias) => ipcRenderer.invoke('importacao:salvar', transferencias),
+  cancelarExtrato: () => ipcRenderer.invoke('importacao:cancelar')
 }
 
 contextBridge.exposeInMainWorld('api', api)

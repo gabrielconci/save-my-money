@@ -1,13 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Transacao } from '../../compartilhado/tipos'
+import type { Classificacao, Transacao } from '../../compartilhado/tipos'
 
 /** Uma transação anotada à mão. As do extrato entram por importacao.ts. */
 export type NovaTransacao = Omit<Transacao, 'id' | 'importada' | 'transferencia'>
-
-export interface Classificacao {
-  categoriaId: number | null
-  transferencia: boolean
-}
 
 export function criarTransacao(banco: DatabaseSync, transacao: NovaTransacao): number {
   // Os "?" enviam os valores separados do SQL, então um texto nunca vira comando.
@@ -46,18 +41,22 @@ export function excluirGasto(banco: DatabaseSync, id: number): boolean {
   return Number(resultado.changes) === 1
 }
 
-/** A única mudança permitida em um lançamento importado. Transferência não tem categoria. */
+/**
+ * A única mudança permitida em um lançamento importado. Transferência não tem categoria, e
+ * entrada também não: as categorias são de gastos.
+ */
 export function classificarImportada(
   banco: DatabaseSync,
   id: number,
   { categoriaId, transferencia }: Classificacao
 ): boolean {
+  const categoria = transferencia ? null : categoriaId
   const resultado = banco
     .prepare(
       `UPDATE transacoes SET categoria_id = ?, transferencia = ?
-       WHERE id = ? AND identificador IS NOT NULL`
+       WHERE id = ? AND identificador IS NOT NULL AND (valor_centavos < 0 OR ? IS NULL)`
     )
-    .run(transferencia ? null : categoriaId, Number(transferencia), id)
+    .run(categoria, Number(transferencia), id, categoria)
   return Number(resultado.changes) === 1
 }
 

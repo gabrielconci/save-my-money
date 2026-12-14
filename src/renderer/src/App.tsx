@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react'
 import { hoje } from '../../compartilhado/hoje'
-import type { Categoria, Conta, DadosDoMes, Transacao } from '../../compartilhado/tipos'
+import type {
+  Categoria,
+  Classificacao,
+  Conta,
+  DadosDoMes,
+  EscolhaDeArquivo,
+  PreviaImportacao,
+  Transacao
+} from '../../compartilhado/tipos'
 import FormularioGasto from './components/FormularioGasto'
 import ListaTransacoes from './components/ListaTransacoes'
 import ResumoMes from './components/ResumoMes'
 import SeletorMes from './components/SeletorMes'
+import TelaImportacao from './components/TelaImportacao'
 
 function App(): React.JSX.Element {
   const [contas, setContas] = useState<Conta[]>([])
@@ -14,7 +23,9 @@ function App(): React.JSX.Element {
   // Aumentar este número faz o efeito abaixo buscar o mês de novo.
   const [atualizacao, setAtualizacao] = useState(0)
   const [emEdicao, setEmEdicao] = useState<Transacao | null>(null)
+  const [previa, setPrevia] = useState<PreviaImportacao | null>(null)
   const [erro, setErro] = useState('')
+  const [aviso, setAviso] = useState('')
 
   useEffect(() => {
     Promise.all([window.api.listarContas(), window.api.listarCategorias()])
@@ -47,6 +58,7 @@ function App(): React.JSX.Element {
 
   function aoSalvar(data: string): void {
     setErro('')
+    setAviso('')
     setEmEdicao(null)
     // Vai para o mês do gasto, para ele não parecer ter sumido.
     setMes(data.slice(0, 7))
@@ -64,9 +76,78 @@ function App(): React.JSX.Element {
     recarregar()
   }
 
+  async function classificar(id: number, classificacao: Classificacao): Promise<void> {
+    try {
+      const resultado = await window.api.classificarImportada(id, classificacao)
+      setErro(resultado.ok ? '' : resultado.erro)
+    } catch {
+      setErro('Não foi possível mudar a categoria.')
+    }
+    recarregar()
+  }
+
+  /** Serve para escolher o arquivo e para trocar a conta: os dois devolvem uma prévia. */
+  async function abrirPrevia(pedido: Promise<EscolhaDeArquivo>): Promise<void> {
+    setErro('')
+    setAviso('')
+    try {
+      const resposta = await pedido
+      if (!resposta.ok) setErro(resposta.erro)
+      else if (resposta.previa) setPrevia(resposta.previa)
+    } catch {
+      setErro('Não foi possível abrir o extrato.')
+    }
+  }
+
+  async function salvarExtrato(transferencias: string[]): Promise<void> {
+    try {
+      const resposta = await window.api.salvarExtrato(transferencias)
+      if (!resposta.ok) {
+        setErro(resposta.erro)
+        return
+      }
+      setErro('')
+      setAviso(
+        `Extrato salvo. Novos: ${resposta.novos}. Já importados antes: ${resposta.jaImportados}.`
+      )
+      if (previa?.fim) setMes(previa.fim.slice(0, 7))
+      setPrevia(null)
+      recarregar()
+    } catch {
+      setErro('Não foi possível salvar o extrato. Nada foi gravado.')
+    }
+  }
+
+  function cancelarExtrato(): void {
+    window.api.cancelarExtrato()
+    setErro('')
+    setPrevia(null)
+  }
+
+  if (previa) {
+    return (
+      <main>
+        <h1>save-my-money</h1>
+        <TelaImportacao
+          previa={previa}
+          contas={contas}
+          erro={erro}
+          aoEscolherConta={(contaId) => abrirPrevia(window.api.escolherContaDoExtrato(contaId))}
+          aoSalvar={salvarExtrato}
+          aoCancelar={cancelarExtrato}
+        />
+      </main>
+    )
+  }
+
   return (
     <main>
-      <h1>save-my-money</h1>
+      <header className="cabecalho">
+        <h1>save-my-money</h1>
+        <button type="button" onClick={() => abrirPrevia(window.api.escolherExtrato())}>
+          Importar extrato
+        </button>
+      </header>
 
       {/* A key muda ao trocar de gasto, e o React recria o formulário já com os dados dele. */}
       <FormularioGasto
@@ -84,6 +165,12 @@ function App(): React.JSX.Element {
         </p>
       )}
 
+      {aviso && (
+        <p className="sucesso" role="status">
+          {aviso}
+        </p>
+      )}
+
       <SeletorMes mes={mes} aoMudar={setMes} />
 
       {dados?.mes === mes && (
@@ -96,6 +183,7 @@ function App(): React.JSX.Element {
             idEmEdicao={emEdicao?.id ?? null}
             aoEditar={setEmEdicao}
             aoExcluir={excluir}
+            aoClassificar={classificar}
           />
         </>
       )}

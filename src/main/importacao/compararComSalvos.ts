@@ -1,3 +1,4 @@
+import type { ItemDaPrevia } from '../../compartilhado/tipos'
 import type { Lancamento } from './lerOfx'
 import { pareceTransferencia } from './pareceTransferencia'
 
@@ -6,14 +7,6 @@ export interface LancamentoSalvo {
   identificador: string | null
   data: string
   valorCentavos: number
-}
-
-export interface ItemDaPrevia extends Lancamento {
-  situacao: 'novo' | 'importado'
-  /** Há uma anotação à mão de mesmo valor em data próxima. É só um aviso. */
-  pareceAnotacao: boolean
-  /** Sugestão, que pode ser mudada na prévia. */
-  transferencia: boolean
 }
 
 type Comparacao = { ok: true; itens: ItemDaPrevia[] } | { ok: false; erro: string }

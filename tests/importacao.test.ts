@@ -188,6 +188,13 @@ describe('importar para o banco', () => {
     expect(listarTransacoes(banco, '2026-01')).toEqual([{ ...importada, transferencia: true }])
   })
 
+  test('entrada importada não recebe categoria, mas pode ser transferência', () => {
+    salvarImportacao(banco, NUBANK, [{ ...conferido, valorCentavos: 5000 }])
+    const [{ id }] = listarTransacoes(banco, '2026-01')
+    expect(classificarImportada(banco, id, { categoriaId: 2, transferencia: false })).toBe(false)
+    expect(classificarImportada(banco, id, { categoriaId: null, transferencia: true })).toBe(true)
+  })
+
   test('classificar não mexe em gasto anotado à mão', () => {
     const id = criarTransacao(banco, gasto)
     expect(classificarImportada(banco, id, { categoriaId: 2, transferencia: true })).toBe(false)

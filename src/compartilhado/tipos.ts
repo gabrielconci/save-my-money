@@ -59,6 +59,46 @@ export interface DadosDoMes {
   resumo: Resumo
 }
 
+/** O que pode mudar em um lançamento importado. */
+export interface Classificacao {
+  categoriaId: number | null
+  transferencia: boolean
+}
+
+export interface ItemDaPrevia {
+  identificador: string
+  /** Formato AAAA-MM-DD. */
+  data: string
+  descricao: string
+  valorCentavos: number
+  situacao: 'novo' | 'importado'
+  /** Há uma anotação à mão de mesmo valor em data próxima. É só um aviso. */
+  pareceAnotacao: boolean
+  /** Sugestão, que pode ser mudada na prévia. */
+  transferencia: boolean
+}
+
+export interface PreviaImportacao {
+  nomeArquivo: string
+  /** null quando o app não reconheceu o banco e a conta ainda não foi escolhida. */
+  contaId: number | null
+  contaTravada: boolean
+  /** Datas do primeiro e do último lançamento, ou null se o extrato estiver vazio. */
+  inicio: string | null
+  fim: string | null
+  /** Somas do arquivo inteiro, para comparar com o app do banco. */
+  entradasCentavos: number
+  saidasCentavos: number
+  itens: ItemDaPrevia[]
+}
+
+/** previa é null quando a janela de arquivos foi fechada sem escolher nada. */
+export type EscolhaDeArquivo =
+  { ok: true; previa: PreviaImportacao | null } | { ok: false; erro: string }
+
+export type RespostaImportacao =
+  { ok: true; novos: number; jaImportados: number } | { ok: false; erro: string }
+
 export type Resultado = { ok: true } | { ok: false; erro: string }
 
 /** Funções que a tela pode chamar em window.api. */
@@ -70,4 +110,10 @@ export interface Api {
   criarGasto: (gasto: GastoDigitado) => Promise<Resultado>
   editarGasto: (id: number, gasto: GastoDigitado) => Promise<Resultado>
   excluirGasto: (id: number) => Promise<Resultado>
+  classificarImportada: (id: number, classificacao: Classificacao) => Promise<Resultado>
+  escolherExtrato: () => Promise<EscolhaDeArquivo>
+  escolherContaDoExtrato: (contaId: number) => Promise<EscolhaDeArquivo>
+  /** Recebe os identificadores dos lançamentos que são transferência. */
+  salvarExtrato: (transferencias: string[]) => Promise<RespostaImportacao>
+  cancelarExtrato: () => Promise<void>
 }

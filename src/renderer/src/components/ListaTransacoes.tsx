@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import type { Categoria, Conta, Transacao } from '../../../compartilhado/tipos'
+import type { Categoria, Classificacao, Conta, Transacao } from '../../../compartilhado/tipos'
 import { formatarData, formatarValor, nomeDaConta } from '../formatar'
+import SeletorClassificacao from './SeletorClassificacao'
 
 interface Props {
   contas: Conta[]
@@ -9,6 +10,7 @@ interface Props {
   idEmEdicao: number | null
   aoEditar: (transacao: Transacao) => void
   aoExcluir: (id: number) => void
+  aoClassificar: (id: number, classificacao: Classificacao) => void
 }
 
 function ListaTransacoes({
@@ -17,11 +19,12 @@ function ListaTransacoes({
   transacoes,
   idEmEdicao,
   aoEditar,
-  aoExcluir
+  aoExcluir,
+  aoClassificar
 }: Props): React.JSX.Element {
   const [idParaExcluir, setIdParaExcluir] = useState<number | null>(null)
 
-  if (transacoes.length === 0) return <p className="vazio">Nenhum gasto neste mês.</p>
+  if (transacoes.length === 0) return <p className="vazio">Nenhum lançamento neste mês.</p>
 
   return (
     <table>
@@ -43,11 +46,25 @@ function ListaTransacoes({
             <tr key={transacao.id} className={transacao.id === idEmEdicao ? 'em-edicao' : ''}>
               <td>{formatarData(transacao.data)}</td>
               <td className="descricao">{transacao.descricao}</td>
-              <td className={categoria ? '' : 'vazio'}>{categoria?.nome ?? 'Sem categoria'}</td>
+              <td className={categoria ? '' : 'vazio'}>
+                {transacao.importada ? (
+                  <SeletorClassificacao
+                    transacao={transacao}
+                    categorias={categorias}
+                    aoMudar={(classificacao) => aoClassificar(transacao.id, classificacao)}
+                  />
+                ) : (
+                  (categoria?.nome ?? 'Sem categoria')
+                )}
+              </td>
               <td>{conta && nomeDaConta(conta)}</td>
-              <td className="valor">{formatarValor(transacao.valorCentavos)}</td>
+              <td className={transacao.valorCentavos > 0 ? 'valor entrada' : 'valor'}>
+                {formatarValor(transacao.valorCentavos)}
+              </td>
               <td className="botoes">
-                {transacao.id === idParaExcluir ? (
+                {transacao.importada ? (
+                  <span className="suave">Do extrato</span>
+                ) : transacao.id === idParaExcluir ? (
                   <>
                     <button
                       type="button"

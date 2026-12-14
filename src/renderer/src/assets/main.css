@@ -92,7 +92,8 @@ button.perigo {
   color: var(--color-error);
 }
 
-.vazio {
+.vazio,
+.suave {
   color: var(--color-text-soft);
 }
 
@@ -203,4 +204,56 @@ tr.em-edicao {
 
 .sem-categoria .barra {
   background: var(--color-text-soft);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entrada,
+.sucesso {
+  color: var(--color-success);
+}
+
+.aviso {
+  color: var(--color-warning);
+}
+
+td .aviso {
+  display: block;
+  font-size: 14px;
+}
+
+.dados-do-extrato {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+}
+
+.dados-do-extrato dt {
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+
+.dados-do-extrato dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ja-importado {
+  color: var(--color-text-soft);
+  opacity: 0.6;
+}
+
+select.compacto {
+  max-width: 150px;
+  padding: 4px 8px;
+}
+
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
 }

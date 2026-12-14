@@ -1,9 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
-import {
-  compararComSalvos,
-  type ItemDaPrevia,
-  type LancamentoSalvo
-} from '../importacao/compararComSalvos'
+import type { ItemDaPrevia, RespostaImportacao } from '../../compartilhado/tipos'
+import { compararComSalvos, type LancamentoSalvo } from '../importacao/compararComSalvos'
 import type { Lancamento } from '../importacao/lerOfx'
 import { emTransacao } from './emTransacao'
 
@@ -12,7 +9,6 @@ export interface LancamentoConferido extends Lancamento {
 }
 
 type Previa = { ok: true; itens: ItemDaPrevia[] } | { ok: false; erro: string }
-type Importacao = { ok: true; novos: number; jaImportados: number } | { ok: false; erro: string }
 
 /** Compara o extrato com a conta, sem gravar nada. */
 export function preverImportacao(
@@ -35,7 +31,7 @@ export function salvarImportacao(
   banco: DatabaseSync,
   contaId: number,
   lancamentos: readonly LancamentoConferido[]
-): Importacao {
+): RespostaImportacao {
   return emTransacao(banco, () => {
     // Compara de novo porque o banco pode ter mudado desde a prévia.
     const previa = preverImportacao(banco, contaId, lancamentos)
