@@ -1,4 +1,5 @@
 import type { NovaTransacao } from '../banco/transacoes'
+import { dataExiste } from '../dataExiste'
 import { lerValor } from './lerValor'
 
 type Validacao = { ok: true; gasto: NovaTransacao } | { ok: false; erro: string }
@@ -11,13 +12,6 @@ interface Contexto {
 
 const DATA_MINIMA = '2000-01-01'
 const TAMANHO_MAXIMO_DA_DESCRICAO = 200
-
-function dataExiste(data: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false
-  // O Date transforma 30/02 em 02/03. Se o texto mudou, o dia não existe.
-  const lida = new Date(`${data}T00:00:00Z`)
-  return !Number.isNaN(lida.getTime()) && lida.toISOString().startsWith(data)
-}
 
 /** Confere o que veio da tela. Recebe "unknown" porque os tipos não existem com o app rodando. */
 export function validarGasto(dados: unknown, contexto: Contexto): Validacao {
