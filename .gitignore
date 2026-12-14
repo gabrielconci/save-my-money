@@ -1,0 +1,28 @@
+node_modules
+dist
+out
+.DS_Store
+.eslintcache
+*.log*
+
+# Segredos
+.env
+.env.*
+
+# Extratos e faturas (maiúsculas ou minúsculas)
+*.[oO][fF][xX]
+*.[cC][sS][vV]
+*.[pP][dD][fF]
+
+# Bancos de dados e arquivos auxiliares do SQLite
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Exceção: arquivos fictícios usados nos testes
+!/tests/fixtures/**/*.[oO][fF][xX]
+!/tests/fixtures/**/*.[cC][sS][vV]
+!/tests/fixtures/**/*.[pP][dD][fF]

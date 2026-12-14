@@ -1,0 +1,24 @@
+appId: com.savemymoney.app
+productName: save-my-money
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!{docs,tests}/**'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CLAUDE.md,README.md}'
+  - '!{.env,.env.*,.npmrc}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  # O .gitignore não vale para o instalador: estes padrões impedem que dados pessoais entrem nele.
+  - '!**/*.{ofx,OFX,csv,CSV,pdf,PDF}'
+  - '!**/*.{db,sqlite,sqlite3}'
+  - '!**/*.{db,sqlite,sqlite3}-*'
+asarUnpack:
+  - resources/**
+linux:
+  target:
+    - deb
+  maintainer: save-my-money
+  category: Utility
+npmRebuild: false
