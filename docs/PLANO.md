@@ -33,15 +33,20 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
 - [x] 1.2 Banco SQLite com migrações, contas e transações
 - [x] 1.3 Cadastrar um gasto à mão e ver a lista
 - [x] 1.4 Categorias e resumo do mês por categoria
-- [ ] 1.5 Importar OFX do Nubank e do Inter
+- [x] 1.5 Importar OFX do Nubank e do Inter
   - [x] 1.5a Leitor do arquivo OFX
   - [x] 1.5b Salvar lançamentos importados sem duplicar e marcar transferências
   - [x] 1.5c Tela: escolher o arquivo, conferir a prévia e salvar
 - [ ] 1.6 Importar CSV do Mercado Pago (adiado: ainda não uso o Mercado Pago)
 - [ ] 1.7 Importar fatura em PDF: primeiro o Nubank, depois o Inter
 - [ ] 1.8 Regras de categoria automática ("ifood" vira Alimentação)
-- [ ] 1.9 Capivara simples na tela inicial
-- [ ] 1.10 Backup automático do banco
+- [ ] 1.9 Filtros na lista do mês
+  - [ ] 1.9a Clicar numa categoria do resumo mostra só os gastos dela; clicar de novo volta a todas
+  - [ ] 1.9b Cabeçalho Data: mini calendário para escolher um dia do mês
+  - [ ] 1.9c Cabeçalho Conta: marcar quais contas aparecem
+  - [ ] 1.9d Cabeçalho Valor: ordenar do maior para o menor e o contrário
+- [ ] 1.10 Capivara simples na tela inicial
+- [ ] 1.11 Backup automático do banco
 
 **Pronta quando:** as três últimas faturas e extratos estiverem importados e o app mostrar para onde foi o dinheiro de cada mês.
 
