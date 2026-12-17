@@ -377,3 +377,280 @@ th.com-filtro {
 .janela-backup code {
   overflow-wrap: anywhere;
 }
+
+/*
+ * Tela principal. Janela estreita: o painel de bancos fica entre o cabeçalho e o formulário.
+ * Janela larga: o painel vai para uma coluna à direita e acompanha a rolagem da página.
+ */
+.tela-principal {
+  grid-template-areas:
+    'cabecalho'
+    'painel'
+    'conteudo';
+}
+
+.tela-principal > .cabecalho {
+  grid-area: cabecalho;
+}
+
+.tela-principal > .conteudo {
+  display: grid;
+  grid-area: conteudo;
+  gap: 24px;
+}
+
+.tela-principal > .painel-bancos {
+  grid-area: painel;
+}
+
+@media (min-width: 1400px) {
+  .tela-principal {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      'cabecalho cabecalho'
+      'conteudo painel';
+    align-items: start;
+    /* Os 1000 px de antes, mais o espaço entre as colunas e o painel. */
+    max-width: 1432px;
+  }
+
+  .tela-principal > .painel-bancos {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.painel-bancos {
+  gap: 12px;
+}
+
+.titulo-do-cartao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titulo-do-cartao h3 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.setas {
+  display: flex;
+  gap: 6px;
+}
+
+.setas button {
+  width: 36px;
+  padding: 0 0 2px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+/* A fila de cartões: rola para o lado e encaixa um cartão por vez. */
+.fila {
+  display: grid;
+  /* Compensa a folga das páginas, para o texto alinhar com o título "Bancos". */
+  margin: 0 -3px;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  align-items: start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  transition: height 0.2s ease;
+}
+
+.fila.travada {
+  overflow-x: hidden;
+}
+
+.pagina {
+  display: grid;
+  gap: 12px;
+  /* Folga para a borda de foco dos campos não ser cortada nas pontas da fila. */
+  padding: 3px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.saldo {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.saldo.negativo {
+  color: var(--color-error);
+}
+
+.ver-mais {
+  justify-self: start;
+  font-size: 14px;
+}
+
+.linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.linha > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+.linha .valor {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.linha.destaque {
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.grupo,
+.detalhes {
+  display: grid;
+  gap: 2px;
+}
+
+/* A soma das caixinhas em cima e cada uma embaixo, um pouco para dentro. */
+.grupo > .linha:first-child {
+  font-weight: 600;
+}
+
+.grupo > .linha + .linha {
+  padding-left: 12px;
+  color: var(--color-text-soft);
+}
+
+.detalhes > .linha.destaque {
+  margin-top: 4px;
+}
+
+.detalhes > p,
+.atualizado {
+  font-size: 13px;
+}
+
+.pontos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.pontos button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.pontos button::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border);
+  content: '';
+}
+
+.pontos button:hover:enabled::before {
+  background: var(--color-text-soft);
+}
+
+.pontos button[aria-current='true']::before {
+  background: var(--color-primary);
+}
+
+.formulario-banco {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.formulario-banco label {
+  display: grid;
+  gap: 4px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+
+.formulario-banco input,
+.formulario-banco select {
+  width: 100%;
+  height: 38px;
+  font-size: 15px;
+}
+
+.reservas-do-formulario {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+
+.reservas-do-formulario legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.reservas-do-formulario > button {
+  justify-self: start;
+}
+
+/* Cada linha: o nome e o ✕ em cima; o tipo e o valor embaixo. */
+.reserva-editavel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'nome nome tirar'
+    'tipo valor valor';
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.reserva-editavel .nome-da-reserva {
+  grid-area: nome;
+}
+
+.reserva-editavel .tirar-reserva {
+  grid-area: tirar;
+  width: 38px;
+  padding: 0;
+}
+
+.reserva-editavel select {
+  grid-area: tipo;
+  /* Menos folga dos lados, para "Investimento" caber inteiro. */
+  padding: 0 4px 0 8px;
+}
+
+.reserva-editavel .valor-da-reserva {
+  grid-area: valor;
+}
+
+.apagar-banco {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.apagar-banco > button {
+  justify-self: start;
+}

@@ -18,6 +18,11 @@ export function formatarValor(centavos: number): string {
   return `${centavos < 0 ? '-' : ''}R$ ${formatarCentavos(centavos)}`
 }
 
+/** -2000 vira "-20,00": o valor como aparece no campo, ao editar. O main lê de volta o mesmo. */
+export function formatarParaEditar(centavos: number): string {
+  return `${centavos < 0 ? '-' : ''}${formatarCentavos(centavos)}`
+}
+
 /** Diferencia a conta do cartão do mesmo banco. */
 export function nomeDaConta(conta: Conta): string {
   return conta.tipo === 'cartao' ? `${conta.nome} (cartão)` : `${conta.nome} (conta)`

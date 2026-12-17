@@ -52,9 +52,9 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
   - [x] 1.9d Cabeçalho Valor: ordenar do maior para o menor e o contrário
 - [ ] 1.10 Capivara simples na tela inicial
 - [x] 1.11 Backup automático do banco
-- [ ] 1.12 Painel de bancos: saldo, reservas e investimentos digitados à mão
+- [x] 1.12 Painel de bancos: saldo, reservas e investimentos digitados à mão
   - [x] 1.12a Dados: bancos, reservas, totais e validação
-  - [ ] 1.12b Tela: cartões que passam para o lado, edição e novo banco
+  - [x] 1.12b Tela: cartões que passam para o lado, edição e novo banco
 
 **Pronta quando:** as três últimas faturas e extratos estiverem importados e o app mostrar para onde foi o dinheiro de cada mês.
 

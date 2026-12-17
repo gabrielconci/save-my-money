@@ -20,6 +20,7 @@ import FormularioGasto from './components/FormularioGasto'
 import JanelaBackup from './components/JanelaBackup'
 import Janelinha from './components/Janelinha'
 import ListaTransacoes from './components/ListaTransacoes'
+import PainelBancos from './components/PainelBancos'
 import ResumoMes from './components/ResumoMes'
 import SeletorMes from './components/SeletorMes'
 import TelaImportacao from './components/TelaImportacao'
@@ -179,7 +180,7 @@ function App({ preferenciaInicial }: { preferenciaInicial: PreferenciaTema }): R
   }
 
   return (
-    <main>
+    <main className="tela-principal">
       <header className="cabecalho">
         <h1>save-my-money</h1>
         <div className="acoes">
@@ -224,53 +225,58 @@ function App({ preferenciaInicial }: { preferenciaInicial: PreferenciaTema }): R
         </div>
       </header>
 
-      {/* A key muda ao trocar de gasto, e o React recria o formulário já com os dados dele. */}
-      <FormularioGasto
-        key={emEdicao?.id ?? 'novo'}
-        contas={contas}
-        categorias={categorias}
-        emEdicao={emEdicao}
-        aoSalvar={aoSalvar}
-        aoCancelar={() => setEmEdicao(null)}
-      />
+      <div className="conteudo">
+        {/* A key muda ao trocar de gasto, e o React recria o formulário já com os dados dele. */}
+        <FormularioGasto
+          key={emEdicao?.id ?? 'novo'}
+          contas={contas}
+          categorias={categorias}
+          emEdicao={emEdicao}
+          aoSalvar={aoSalvar}
+          aoCancelar={() => setEmEdicao(null)}
+        />
 
-      {erro && (
-        <p className="erro" role="alert">
-          {erro}
-        </p>
-      )}
+        {erro && (
+          <p className="erro" role="alert">
+            {erro}
+          </p>
+        )}
 
-      {aviso && (
-        <p className="sucesso" role="status">
-          {aviso}
-        </p>
-      )}
+        {aviso && (
+          <p className="sucesso" role="status">
+            {aviso}
+          </p>
+        )}
 
-      <SeletorMes mes={mes} aoMudar={setMes} />
+        <SeletorMes mes={mes} aoMudar={setMes} />
 
-      {dados?.mes === mes && (
-        <>
-          {dados.resumo.categorias.length > 0 && (
-            <ResumoMes
-              resumo={dados.resumo}
-              categoriaEscolhida={filtros.categoria}
-              aoEscolher={(categoria) => setFiltros({ ...filtros, categoria })}
+        {dados?.mes === mes && (
+          <>
+            {dados.resumo.categorias.length > 0 && (
+              <ResumoMes
+                resumo={dados.resumo}
+                categoriaEscolhida={filtros.categoria}
+                aoEscolher={(categoria) => setFiltros({ ...filtros, categoria })}
+              />
+            )}
+            <ListaTransacoes
+              mes={mes}
+              filtros={filtros}
+              aoMudarFiltros={setFiltros}
+              contas={contas}
+              categorias={categorias}
+              transacoes={dados.transacoes}
+              idEmEdicao={emEdicao?.id ?? null}
+              aoEditar={setEmEdicao}
+              aoExcluir={excluir}
+              aoClassificar={classificar}
             />
-          )}
-          <ListaTransacoes
-            mes={mes}
-            filtros={filtros}
-            aoMudarFiltros={setFiltros}
-            contas={contas}
-            categorias={categorias}
-            transacoes={dados.transacoes}
-            idEmEdicao={emEdicao?.id ?? null}
-            aoEditar={setEmEdicao}
-            aoExcluir={excluir}
-            aoClassificar={classificar}
-          />
-        </>
-      )}
+          </>
+        )}
+      </div>
+
+      {/* Vem depois no código, mas o CSS o põe em cima (janela estreita) ou ao lado (larga). */}
+      <PainelBancos />
     </main>
   )
 }
