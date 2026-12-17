@@ -23,7 +23,7 @@ button {
   border: 1px solid var(--color-border);
   border-radius: 6px;
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-field);
   font: inherit;
 }
 
@@ -43,10 +43,12 @@ button:hover:enabled {
 
 button.principal {
   padding: 8px 20px;
+  color: var(--color-on-primary);
   background: var(--color-primary);
 }
 
 button.perigo {
+  color: var(--color-on-primary);
   background: var(--color-danger);
 }
 
@@ -302,7 +304,7 @@ th.com-filtro {
   border-radius: 8px;
   color: var(--color-text);
   background: var(--color-surface);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px var(--color-shadow);
 }
 
 .mini-calendario,
@@ -331,6 +333,7 @@ th.com-filtro {
 }
 
 .mini-calendario .semana button.escolhido {
+  color: var(--color-on-primary);
   background: var(--color-primary);
 }
 

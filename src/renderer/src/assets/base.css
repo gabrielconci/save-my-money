@@ -10,6 +10,32 @@
   --color-error: #ff9a92;
   --color-success: #7fd1a8;
   --color-warning: #f0c674;
+  /* Texto em cima dos botões verde e vermelho. */
+  --color-on-primary: rgba(255, 255, 245, 0.86);
+  --color-shadow: rgba(0, 0, 0, 0.4);
+  /* Fundo dos campos e botões. No escuro, é o mesmo da página. */
+  --color-field: #1b1b1f;
+}
+
+/*
+ * Tema claro: o mesmo verde. A página é quase branca e os cartões são um cinza um pouco mais
+ * escuro. Os campos e botões são brancos com borda firme, para se destacarem do cartão.
+ */
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --color-background: #f2f4f3;
+  --color-surface: #e2e6e4;
+  --color-border: #aab3ae;
+  --color-text: rgba(20, 22, 26, 0.9);
+  --color-text-soft: rgba(50, 54, 60, 0.75);
+  --color-primary: #2f7d5b;
+  --color-danger: #b3403a;
+  --color-error: #b3261e;
+  --color-success: #2f7d5b;
+  --color-warning: #8a5a00;
+  --color-on-primary: #ffffff;
+  --color-shadow: rgba(0, 0, 0, 0.15);
+  --color-field: #ffffff;
 }
 
 *,

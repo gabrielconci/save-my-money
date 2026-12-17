@@ -10,6 +10,12 @@ import type {
   Transacao
 } from '../../compartilhado/tipos'
 import { SEM_FILTROS, type Filtros } from './filtros'
+import {
+  escolherTema,
+  NOME_DA_PREFERENCIA,
+  PROXIMA_PREFERENCIA,
+  type PreferenciaTema
+} from './tema'
 import FormularioGasto from './components/FormularioGasto'
 import ListaTransacoes from './components/ListaTransacoes'
 import ResumoMes from './components/ResumoMes'
@@ -17,7 +23,8 @@ import SeletorMes from './components/SeletorMes'
 import TelaImportacao from './components/TelaImportacao'
 import TelaRegras from './components/TelaRegras'
 
-function App(): React.JSX.Element {
+function App({ preferenciaInicial }: { preferenciaInicial: PreferenciaTema }): React.JSX.Element {
+  const [tema, setTema] = useState(preferenciaInicial)
   const [contas, setContas] = useState<Conta[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [mes, setMesSemFiltro] = useState(() => hoje().slice(0, 7))
@@ -172,6 +179,17 @@ function App(): React.JSX.Element {
       <header className="cabecalho">
         <h1>save-my-money</h1>
         <div className="acoes">
+          <button
+            type="button"
+            title="Trocar o tema: Sistema, Claro ou Escuro"
+            onClick={() => {
+              const proxima = PROXIMA_PREFERENCIA[tema]
+              escolherTema(proxima)
+              setTema(proxima)
+            }}
+          >
+            Tema: {NOME_DA_PREFERENCIA[tema]}
+          </button>
           <button
             type="button"
             onClick={() => {
