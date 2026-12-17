@@ -17,7 +17,10 @@ const api: Api = {
   cancelarExtrato: () => ipcRenderer.invoke('importacao:cancelar'),
   listarRegras: () => ipcRenderer.invoke('regras:listar'),
   criarRegra: (regra) => ipcRenderer.invoke('regras:criar', regra),
-  excluirRegra: (id) => ipcRenderer.invoke('regras:excluir', id)
+  excluirRegra: (id) => ipcRenderer.invoke('regras:excluir', id),
+  estadoDoBackup: () => ipcRenderer.invoke('backup:estado'),
+  fazerBackupAgora: () => ipcRenderer.invoke('backup:fazerAgora'),
+  abrirPastaDeBackups: () => ipcRenderer.invoke('backup:abrirPasta')
 }
 
 contextBridge.exposeInMainWorld('api', api)

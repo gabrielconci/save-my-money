@@ -51,7 +51,10 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
   - [x] 1.9c Cabeçalho Conta: marcar quais contas aparecem
   - [x] 1.9d Cabeçalho Valor: ordenar do maior para o menor e o contrário
 - [ ] 1.10 Capivara simples na tela inicial
-- [ ] 1.11 Backup automático do banco
+- [x] 1.11 Backup automático do banco
+- [ ] 1.12 Painel de bancos: saldo, reservas e investimentos digitados à mão
+  - [ ] 1.12a Dados: bancos, reservas, totais e validação
+  - [ ] 1.12b Tela: cartões que passam para o lado, edição e novo banco
 
 **Pronta quando:** as três últimas faturas e extratos estiverem importados e o app mostrar para onde foi o dinheiro de cada mês.
 
@@ -91,6 +94,7 @@ Cada gasto entra em um só desses grupos. Bônus e PLR ficam fora da renda mensa
 - **Transações:** lista, busca e correção de categoria
 - **Cartões:** faturas, parcelas e comparação com o saldo em conta
 - **Importar:** escolher o arquivo, conferir a prévia e salvar
+- **Bancos:** painel ao lado, com o saldo, as reservas e os investimentos de cada banco
 - **Orçamento, Desejos e Metas:** nas etapas 3 e 4
 
 ## Capivara
@@ -104,4 +108,4 @@ Nome provisório: Capi. Ela aparece no app e responde no Telegram.
 
 ## Fora do plano por enquanto
 
-Conexão direta com bancos, investimentos, IA, vários usuários e versão para outros sistemas.
+Conexão direta com bancos e corretoras (saldos e investimentos são digitados à mão), IA, vários usuários e versão para outros sistemas.

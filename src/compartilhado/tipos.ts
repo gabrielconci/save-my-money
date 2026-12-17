@@ -122,6 +122,20 @@ export interface NovaRegra {
 /** preenchidos: quantos gastos sem categoria a regra nova classificou. */
 export type RespostaRegra = { ok: true; preenchidos: number } | { ok: false; erro: string }
 
+export interface EstadoBackup {
+  /** O backup mais recente: data em AAAA-MM-DD e hora em HH:MM. null se ainda não houver. */
+  ultimo: { data: string; hora: string } | null
+  quantidade: number
+  /** A última tentativa falhou, ou não há backup há mais de 2 dias. */
+  atrasado: boolean
+  falhou: boolean
+  /** Caminhos para o passo a passo de restauração. */
+  pasta: string
+  arquivoDoBanco: string
+}
+
+export type RespostaBackup = { ok: true; estado: EstadoBackup } | { ok: false; erro: string }
+
 export interface Api {
   listarContas: () => Promise<Conta[]>
   listarCategorias: () => Promise<Categoria[]>
@@ -139,4 +153,7 @@ export interface Api {
   listarRegras: () => Promise<RegraCategoria[]>
   criarRegra: (regra: NovaRegra) => Promise<RespostaRegra>
   excluirRegra: (id: number) => Promise<Resultado>
+  estadoDoBackup: () => Promise<EstadoBackup>
+  fazerBackupAgora: () => Promise<RespostaBackup>
+  abrirPastaDeBackups: () => Promise<Resultado>
 }

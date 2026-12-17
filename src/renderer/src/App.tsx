@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { hoje } from '../../compartilhado/hoje'
 import type {
   Categoria,
@@ -17,6 +17,8 @@ import {
   type PreferenciaTema
 } from './tema'
 import FormularioGasto from './components/FormularioGasto'
+import JanelaBackup from './components/JanelaBackup'
+import Janelinha from './components/Janelinha'
 import ListaTransacoes from './components/ListaTransacoes'
 import ResumoMes from './components/ResumoMes'
 import SeletorMes from './components/SeletorMes'
@@ -35,6 +37,8 @@ function App({ preferenciaInicial }: { preferenciaInicial: PreferenciaTema }): R
   const [emEdicao, setEmEdicao] = useState<Transacao | null>(null)
   const [previa, setPrevia] = useState<PreviaImportacao | null>(null)
   const [verRegras, setVerRegras] = useState(false)
+  const [verBackup, setVerBackup] = useState(false)
+  const fecharBackup = useCallback(() => setVerBackup(false), [])
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
 
@@ -190,6 +194,20 @@ function App({ preferenciaInicial }: { preferenciaInicial: PreferenciaTema }): R
           >
             Tema: {NOME_DA_PREFERENCIA[tema]}
           </button>
+          <div className="com-janelinha">
+            <button
+              type="button"
+              aria-expanded={verBackup}
+              onClick={() => setVerBackup(!verBackup)}
+            >
+              Backup
+            </button>
+            {verBackup && (
+              <Janelinha rotulo="Backup" aoFechar={fecharBackup}>
+                <JanelaBackup />
+              </Janelinha>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => {

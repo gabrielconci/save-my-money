@@ -9,6 +9,7 @@ import type {
   RespostaRegra,
   Resultado
 } from '../compartilhado/tipos'
+import type { Backups } from './backup/backup'
 import { listarCategorias } from './banco/categorias'
 import { listarContas } from './banco/contas'
 import { criarRegra, excluirRegra, listarRegras } from './banco/regras'
@@ -23,14 +24,16 @@ import {
 import { validarRegra } from './categorias/validarRegra'
 import { validarClassificacao } from './gastos/validarClassificacao'
 import { validarGasto } from './gastos/validarGasto'
+import { registrarIpcBackup } from './ipcBackup'
 import { registrarIpcImportacao } from './ipcImportacao'
 import { resumirGastos } from './resumo/resumirGastos'
 
 const NAO_ENCONTRADO: Resultado = { ok: false, erro: 'Este gasto não existe mais.' }
 
 /** Liga cada função de window.api ao banco. */
-export function registrarIpc(banco: DatabaseSync): void {
+export function registrarIpc(banco: DatabaseSync, backups: Backups): void {
   registrarIpcImportacao(banco)
+  registrarIpcBackup(backups)
 
   const idsDasCategorias = (): number[] => listarCategorias(banco).map(({ id }) => id)
 

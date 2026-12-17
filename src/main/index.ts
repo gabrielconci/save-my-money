@@ -3,6 +3,7 @@ import { mkdirSync } from 'fs'
 import { join } from 'path'
 import { optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { backupAntesDeAtualizar, criarBackups } from './backup/backup'
 import { abrirBanco } from './banco/abrirBanco'
 import { registrarIpc } from './ipc'
 
@@ -14,12 +15,25 @@ if (is.dev) {
   app.setPath('userData', join(app.getPath('appData'), 'save-my-money-dev'))
 }
 
+// O computador fica ligado direto: de hora em hora, confere se o backup do dia já foi feito.
+const HORA_EM_MILISSEGUNDOS = 60 * 60 * 1000
+
 function iniciarBanco(): void {
   const pasta = app.getPath('userData')
   mkdirSync(pasta, { recursive: true })
-  const banco = abrirBanco(join(pasta, 'save-my-money.db'))
-  app.on('will-quit', () => banco.close())
-  registrarIpc(banco)
+  const arquivo = join(pasta, 'save-my-money.db')
+  const pastaDosBackups = join(pasta, 'backups')
+
+  const banco = abrirBanco(arquivo, backupAntesDeAtualizar(pastaDosBackups))
+  const backups = criarBackups(banco, pastaDosBackups, arquivo)
+  backups.fazerDoDiaSeFaltar()
+  const conferencia = setInterval(() => backups.fazerDoDiaSeFaltar(), HORA_EM_MILISSEGUNDOS)
+
+  app.on('will-quit', () => {
+    clearInterval(conferencia)
+    banco.close()
+  })
+  registrarIpc(banco, backups)
 }
 
 function createWindow(): void {
