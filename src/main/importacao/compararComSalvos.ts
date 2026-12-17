@@ -9,6 +9,11 @@ export interface LancamentoSalvo {
   valorCentavos: number
 }
 
+/** Lançamento lido de um arquivo. A fatura já diz o que é transferência; o OFX, não. */
+export interface LancamentoLido extends Lancamento {
+  transferencia?: boolean
+}
+
 type Comparacao = { ok: true; itens: ItemDaPrevia[] } | { ok: false; erro: string }
 
 const DIAS_DE_DIFERENCA = 3
@@ -20,7 +25,7 @@ function diasEntre(a: string, b: string): number {
 
 /** Compara o extrato com o que já está salvo na mesma conta. */
 export function compararComSalvos(
-  lancamentos: readonly Lancamento[],
+  lancamentos: readonly LancamentoLido[],
   salvos: readonly LancamentoSalvo[]
 ): Comparacao {
   const anotacoes = salvos.filter(({ identificador }) => identificador === null)
@@ -39,7 +44,10 @@ export function compararComSalvos(
     }
 
     itens.push({
-      ...lancamento,
+      identificador,
+      data,
+      descricao,
+      valorCentavos,
       situacao: importado ? 'importado' : 'novo',
       pareceAnotacao:
         !importado &&
@@ -48,7 +56,7 @@ export function compararComSalvos(
             anotacao.valorCentavos === valorCentavos &&
             diasEntre(anotacao.data, data) <= DIAS_DE_DIFERENCA
         ),
-      transferencia: pareceTransferencia(descricao, valorCentavos)
+      transferencia: lancamento.transferencia ?? pareceTransferencia(descricao, valorCentavos)
     })
   }
 

@@ -1,6 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { ItemDaPrevia, RespostaImportacao } from '../../compartilhado/tipos'
-import { compararComSalvos, type LancamentoSalvo } from '../importacao/compararComSalvos'
+import {
+  compararComSalvos,
+  type LancamentoLido,
+  type LancamentoSalvo
+} from '../importacao/compararComSalvos'
 import type { Lancamento } from '../importacao/lerOfx'
 import { emTransacao } from './emTransacao'
 
@@ -14,7 +18,7 @@ type Previa = { ok: true; itens: ItemDaPrevia[] } | { ok: false; erro: string }
 export function preverImportacao(
   banco: DatabaseSync,
   contaId: number,
-  lancamentos: readonly Lancamento[]
+  lancamentos: readonly LancamentoLido[]
 ): Previa {
   const salvos = banco
     .prepare(

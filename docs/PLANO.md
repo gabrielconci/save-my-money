@@ -40,7 +40,7 @@ Use cada etapa no dia a dia antes de começar a próxima. A exceção é a etapa
 - [ ] 1.6 Importar CSV do Mercado Pago (adiado: ainda não uso o Mercado Pago)
 - [ ] 1.7 Importar fatura em PDF: primeiro o Nubank, depois o Inter
   - [x] 1.7a Leitor da fatura do Nubank, com conferência das somas
-  - [ ] 1.7b Importar a fatura do Nubank: prévia e salvar sem duplicar
+  - [x] 1.7b Importar a fatura do Nubank: prévia e salvar sem duplicar
   - [ ] 1.7c Fatura do Inter
 - [ ] 1.8 Regras de categoria automática ("ifood" vira Alimentação)
 - [ ] 1.9 Filtros na lista do mês

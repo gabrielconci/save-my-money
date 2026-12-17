@@ -44,8 +44,11 @@ function TelaImportacao({
 
   return (
     <>
-      <section className="cartao" aria-label="Resumo do extrato">
-        <h2>Conferir extrato</h2>
+      <section
+        className="cartao"
+        aria-label={previa.fatura ? 'Resumo da fatura' : 'Resumo do extrato'}
+      >
+        <h2>{previa.fatura ? 'Conferir fatura' : 'Conferir extrato'}</h2>
 
         <dl className="dados-do-extrato">
           <div>
@@ -77,6 +80,18 @@ function TelaImportacao({
               )}
             </dd>
           </div>
+          {previa.fatura && (
+            <>
+              <div>
+                <dt>Vencimento</dt>
+                <dd>{formatarData(previa.fatura.vencimento)}</dd>
+              </div>
+              <div>
+                <dt>Total a pagar</dt>
+                <dd>{formatarValor(previa.fatura.totalCentavos)}</dd>
+              </div>
+            </>
+          )}
           {previa.inicio && previa.fim && (
             <div>
               <dt>Lançamentos de</dt>
@@ -95,10 +110,17 @@ function TelaImportacao({
           </div>
         </dl>
 
-        <p className="suave">
-          Compare as entradas e saídas com o app do banco. Marque como transferência o que só mudou
-          de conta, para não contar como gasto nem renda.
-        </p>
+        {previa.fatura ? (
+          <p className="suave">
+            A soma dos lançamentos confere com o total da fatura. Pagamentos e movimentos de dívida
+            antiga já vêm marcados como transferência, para não contar duas vezes.
+          </p>
+        ) : (
+          <p className="suave">
+            Compare as entradas e saídas com o app do banco. Marque como transferência o que só
+            mudou de conta, para não contar como gasto nem renda.
+          </p>
+        )}
 
         {parecidos > 0 && (
           <p className="aviso">
@@ -131,7 +153,7 @@ function TelaImportacao({
       </section>
 
       {previa.itens.length === 0 ? (
-        <p className="suave">O extrato não tem lançamentos.</p>
+        <p className="suave">O arquivo não tem lançamentos.</p>
       ) : (
         <table>
           <thead>

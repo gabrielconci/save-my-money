@@ -2,20 +2,27 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Conta, PreviaImportacao, RespostaImportacao } from '../../compartilhado/tipos'
 import { listarContas } from '../banco/contas'
 import { preverImportacao, salvarImportacao } from '../banco/importacao'
-import { compararComSalvos } from './compararComSalvos'
-import { lerOfx, type Extrato } from './lerOfx'
+import { compararComSalvos, type LancamentoLido } from './compararComSalvos'
+import { extrairLinhasPdf } from './extrairLinhasPdf'
+import { lerFaturaNubank } from './lerFaturaNubank'
+import { lerOfx } from './lerOfx'
 
 type RespostaPrevia = { ok: true; previa: PreviaImportacao } | { ok: false; erro: string }
 
-interface EmAndamento {
-  nomeArquivo: string
-  extrato: Extrato
+interface ArquivoLido {
+  lancamentos: LancamentoLido[]
+  fatura: PreviaImportacao['fatura']
+  /** null quando o app não reconheceu de qual conta é o arquivo. */
   contaId: number | null
+}
+
+interface EmAndamento extends ArquivoLido {
+  nomeArquivo: string
   contaTravada: boolean
 }
 
 export interface Importador {
-  abrir: (nomeArquivo: string, arquivo: Uint8Array) => RespostaPrevia
+  abrir: (nomeArquivo: string, arquivo: Uint8Array) => Promise<RespostaPrevia>
   escolherConta: (contaId: unknown) => RespostaPrevia
   salvar: (transferencias: unknown) => RespostaImportacao
   cancelar: () => void
@@ -23,6 +30,12 @@ export interface Importador {
 
 const BANCOS: Record<string, string> = { '260': 'Nubank', '77': 'Inter' }
 const SEM_ARQUIVO = { ok: false, erro: 'Escolha o arquivo de novo.' } as const
+
+/** Todo PDF tem "%PDF-" no começo. Decidir pelo conteúdo evita ser enganado pelo nome. */
+function ehPdf(arquivo: Uint8Array): boolean {
+  const inicio = new TextDecoder('latin1').decode(arquivo.subarray(0, 1024))
+  return inicio.includes('%PDF-')
+}
 
 /**
  * Guarda o extrato lido entre a prévia e o salvamento. A tela só diz a conta e o que é
@@ -34,13 +47,53 @@ export function criarImportador(banco: DatabaseSync): Importador {
   const contasCorrentes = (): Conta[] =>
     listarContas(banco).filter((conta) => conta.tipo === 'corrente')
 
+  const idDaConta = (nome: string | undefined, tipo: Conta['tipo']): number | null =>
+    listarContas(banco).find((conta) => conta.nome === nome && conta.tipo === tipo)?.id ?? null
+
+  async function lerArquivo(
+    arquivo: Uint8Array
+  ): Promise<{ ok: true; lido: ArquivoLido } | { ok: false; erro: string }> {
+    if (ehPdf(arquivo)) {
+      const extracao = await extrairLinhasPdf(arquivo)
+      if (!extracao.ok) return extracao
+      const leitura = lerFaturaNubank(extracao.linhas)
+      if (!leitura.ok) return leitura
+      const { vencimento, totalCentavos, lancamentos } = leitura.fatura
+      return {
+        ok: true,
+        lido: {
+          // A parcela continua na descrição ("Parcela 2/10"). Por enquanto, não é guardada à parte.
+          lancamentos: lancamentos.map(
+            ({ identificador, data, descricao, valorCentavos, transferencia }) => ({
+              identificador,
+              data,
+              descricao,
+              valorCentavos,
+              transferencia
+            })
+          ),
+          fatura: { vencimento, totalCentavos },
+          contaId: idDaConta('Nubank', 'cartao')
+        }
+      }
+    }
+
+    const leitura = lerOfx(arquivo)
+    if (!leitura.ok) return leitura
+    const { codigoBanco, lancamentos } = leitura.extrato
+    return {
+      ok: true,
+      lido: { lancamentos, fatura: null, contaId: idDaConta(BANCOS[codigoBanco ?? ''], 'corrente') }
+    }
+  }
+
   function montarPrevia({
     nomeArquivo,
-    extrato,
+    lancamentos,
+    fatura,
     contaId,
     contaTravada
   }: EmAndamento): RespostaPrevia {
-    const { lancamentos } = extrato
     // Sem conta escolhida, ainda não há com o que comparar.
     const comparacao =
       contaId === null
@@ -66,25 +119,19 @@ export function criarImportador(banco: DatabaseSync): Importador {
         fim: datas.at(-1) ?? null,
         entradasCentavos,
         saidasCentavos,
+        fatura,
         itens: comparacao.itens
       }
     }
   }
 
   return {
-    abrir(nomeArquivo, arquivo) {
+    async abrir(nomeArquivo, arquivo) {
       emAndamento = null
-      const leitura = lerOfx(arquivo)
+      const leitura = await lerArquivo(arquivo)
       if (!leitura.ok) return leitura
 
-      const nomeDoBanco = BANCOS[leitura.extrato.codigoBanco ?? '']
-      const conta = contasCorrentes().find(({ nome }) => nome === nomeDoBanco)
-      const novo = {
-        nomeArquivo,
-        extrato: leitura.extrato,
-        contaId: conta?.id ?? null,
-        contaTravada: conta !== undefined
-      }
+      const novo = { ...leitura.lido, nomeArquivo, contaTravada: leitura.lido.contaId !== null }
       const resposta = montarPrevia(novo)
       if (resposta.ok) emAndamento = novo
       return resposta
@@ -104,10 +151,10 @@ export function criarImportador(banco: DatabaseSync): Importador {
 
     salvar(transferencias) {
       if (!emAndamento) return SEM_ARQUIVO
-      const { contaId, extrato } = emAndamento
+      const { contaId, lancamentos } = emAndamento
       if (contaId === null) return { ok: false, erro: 'Escolha a conta do extrato.' }
 
-      const conhecidos = new Set(extrato.lancamentos.map(({ identificador }) => identificador))
+      const conhecidos = new Set(lancamentos.map(({ identificador }) => identificador))
       if (!Array.isArray(transferencias) || !transferencias.every((id) => conhecidos.has(id))) {
         return { ok: false, erro: 'A lista de transferências é inválida.' }
       }
@@ -116,7 +163,7 @@ export function criarImportador(banco: DatabaseSync): Importador {
       const resultado = salvarImportacao(
         banco,
         contaId,
-        extrato.lancamentos.map((lancamento) => ({
+        lancamentos.map((lancamento) => ({
           ...lancamento,
           transferencia: marcadas.has(lancamento.identificador)
         }))

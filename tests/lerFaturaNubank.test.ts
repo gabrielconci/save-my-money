@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { extrairLinhasPdf, type LinhaPdf } from '../src/main/importacao/extrairLinhasPdf'
 import { lerFaturaNubank, type LeituraFatura } from '../src/main/importacao/lerFaturaNubank'
+import { FATURA_NUBANK, montarPdf, montarPdfComPosicoes } from './pdfFicticio'
 
 // Fatura fictícia no formato do Nubank. Nenhum dado é real.
 const CABECALHO: LinhaPdf[] = [
@@ -244,16 +245,31 @@ describe('recusa a fatura', () => {
 
 describe('extrairLinhasPdf', () => {
   test('junta os pedaços da mesma altura em uma linha, de cima para baixo', async () => {
-    const pdf = montarPdf([
-      [300, 700, 'R$ 35,90'],
-      [50, 700, '06 DEZ'],
-      [50, 720, 'TRANSACOES'],
-      [120, 700, 'Padaria Imaginaria']
+    const pdf = montarPdfComPosicoes([
+      [
+        [300, 700, 'R$ 35,90'],
+        [50, 700, '06 DEZ'],
+        [50, 720, 'TRANSAÇÕES'],
+        [120, 700, '•••• 0000'],
+        [200, 700, 'Padaria (Imaginária)']
+      ]
     ])
     expect(await extrairLinhasPdf(pdf)).toEqual({
       ok: true,
-      linhas: [['TRANSACOES'], ['06 DEZ', 'Padaria Imaginaria', 'R$ 35,90']]
+      linhas: [['TRANSAÇÕES'], ['06 DEZ', '•••• 0000', 'Padaria (Imaginária)', 'R$ 35,90']]
     })
+  })
+
+  test('lê as páginas em ordem e a fatura fictícia inteira', async () => {
+    const extracao = await extrairLinhasPdf(montarPdf(FATURA_NUBANK))
+    expect(extracao).toEqual({ ok: true, linhas: FATURA_NUBANK.flat() })
+    const leitura = extracao.ok ? lerFaturaNubank(extracao.linhas) : null
+    expect(leitura).toMatchObject({ ok: true, fatura: { vencimento: '2026-02-12' } })
+  })
+
+  test('aceita o Buffer que o Node devolve ao ler um arquivo', async () => {
+    const extracao = await extrairLinhasPdf(Buffer.from(montarPdf(FATURA_NUBANK)))
+    expect(extracao.ok).toBe(true)
   })
 
   test('recusa o que não é PDF', async () => {
@@ -263,29 +279,3 @@ describe('extrairLinhasPdf', () => {
     })
   })
 })
-
-/** Monta um PDF mínimo, de uma página, com textos em posições fixas. Só caracteres ASCII. */
-function montarPdf(textos: [x: number, y: number, texto: string][]): Uint8Array {
-  const conteudo = `BT /F1 10 Tf ${textos
-    .map(([x, y, texto]) => `1 0 0 1 ${x} ${y} Tm (${texto}) Tj`)
-    .join(' ')} ET`
-  const objetos = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R ' +
-      '/Resources << /Font << /F1 5 0 R >> >> >>',
-    `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
-  ]
-  let pdf = '%PDF-1.4\n'
-  const posicoes: number[] = []
-  objetos.forEach((objeto, indice) => {
-    posicoes.push(pdf.length)
-    pdf += `${indice + 1} 0 obj\n${objeto}\nendobj\n`
-  })
-  const tabela = pdf.length
-  pdf += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`
-  pdf += posicoes.map((posicao) => `${String(posicao).padStart(10, '0')} 00000 n \n`).join('')
-  pdf += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R >>\nstartxref\n${tabela}\n%%EOF\n`
-  return new TextEncoder().encode(pdf)
-}

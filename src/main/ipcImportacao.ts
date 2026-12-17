@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { EscolhaDeArquivo, RespostaImportacao } from '../compartilhado/tipos'
 import { criarImportador } from './importacao/importador'
 
-// Um extrato de um ano tem bem menos que isso. Evita travar o app com um arquivo errado.
+// Um extrato de um ano ou uma fatura em PDF têm bem menos que isso. Evita travar o app com um arquivo errado.
 const TAMANHO_MAXIMO = 5 * 1024 * 1024
 
 export function registrarIpcImportacao(banco: DatabaseSync): void {
@@ -16,8 +16,8 @@ export function registrarIpcImportacao(banco: DatabaseSync): void {
     if (!janela) return { ok: false, erro: 'Não foi possível abrir a janela de arquivos.' }
 
     const { canceled, filePaths } = await dialog.showOpenDialog(janela, {
-      title: 'Importar extrato',
-      filters: [{ name: 'Extrato OFX', extensions: ['ofx', 'OFX'] }],
+      title: 'Importar extrato ou fatura',
+      filters: [{ name: 'Extrato OFX ou fatura PDF', extensions: ['ofx', 'OFX', 'pdf', 'PDF'] }],
       properties: ['openFile']
     })
     if (canceled || filePaths.length === 0) return { ok: true, previa: null }

@@ -95,7 +95,7 @@ function App(): React.JSX.Element {
       if (!resposta.ok) setErro(resposta.erro)
       else if (resposta.previa) setPrevia(resposta.previa)
     } catch {
-      setErro('Não foi possível abrir o extrato.')
+      setErro('Não foi possível abrir o arquivo.')
     }
   }
 
@@ -108,7 +108,7 @@ function App(): React.JSX.Element {
       }
       setErro('')
       setAviso(
-        `Extrato salvo. Novos: ${resposta.novos}. Já importados antes: ${resposta.jaImportados}.`
+        `Importação salva. Novos: ${resposta.novos}. Já importados antes: ${resposta.jaImportados}.`
       )
       if (previa?.fim) setMes(previa.fim.slice(0, 7))
       setPrevia(null)
@@ -145,7 +145,7 @@ function App(): React.JSX.Element {
       <header className="cabecalho">
         <h1>save-my-money</h1>
         <button type="button" onClick={() => abrirPrevia(window.api.escolherExtrato())}>
-          Importar extrato
+          Importar extrato ou fatura
         </button>
       </header>
 

@@ -11,8 +11,9 @@ export async function extrairLinhasPdf(arquivo: Uint8Array): Promise<ExtracaoPdf
   // O pdfjs é grande. Só carrega quando alguém abre um PDF.
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
 
-  // O pdfjs pode tomar posse dos bytes, então ele recebe uma cópia.
-  const tarefa = getDocument({ data: arquivo.slice(), verbosity: 0 })
+  // O pdfjs não aceita o Buffer do Node e pode tomar posse dos bytes. Por isso recebe uma cópia
+  // como Uint8Array puro.
+  const tarefa = getDocument({ data: new Uint8Array(arquivo), verbosity: 0 })
   try {
     const pdf = await tarefa.promise
     const linhas: LinhaPdf[] = []

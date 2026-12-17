@@ -89,6 +89,8 @@ export interface PreviaImportacao {
   /** Somas do arquivo inteiro, para comparar com o app do banco. */
   entradasCentavos: number
   saidasCentavos: number
+  /** Só nas faturas de cartão, que já tiveram as somas conferidas com o total. */
+  fatura: { vencimento: string; totalCentavos: number } | null
   itens: ItemDaPrevia[]
 }
 
