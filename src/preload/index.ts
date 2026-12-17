@@ -20,7 +20,10 @@ const api: Api = {
   excluirRegra: (id) => ipcRenderer.invoke('regras:excluir', id),
   estadoDoBackup: () => ipcRenderer.invoke('backup:estado'),
   fazerBackupAgora: () => ipcRenderer.invoke('backup:fazerAgora'),
-  abrirPastaDeBackups: () => ipcRenderer.invoke('backup:abrirPasta')
+  abrirPastaDeBackups: () => ipcRenderer.invoke('backup:abrirPasta'),
+  listarBancos: () => ipcRenderer.invoke('bancos:listar'),
+  salvarBanco: (id, banco) => ipcRenderer.invoke('bancos:salvar', id, banco),
+  excluirBanco: (id) => ipcRenderer.invoke('bancos:excluir', id)
 }
 
 contextBridge.exposeInMainWorld('api', api)

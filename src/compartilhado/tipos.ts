@@ -136,6 +136,52 @@ export interface EstadoBackup {
 
 export type RespostaBackup = { ok: true; estado: EstadoBackup } | { ok: false; erro: string }
 
+/** Reserva guarda dinheiro (caixinha, porquinho, cofrinho); investimento rende (CDB, Tesouro). */
+export type TipoReserva = 'reserva' | 'investimento'
+
+export interface Reserva {
+  id: number
+  nome: string
+  tipo: TipoReserva
+  /** Em centavos, nunca negativo. */
+  valorCentavos: number
+}
+
+/** Um banco do painel. Os valores são digitados por você; as somas vêm do main. */
+export interface Banco {
+  id: number
+  nome: string
+  /** Como o banco chama as reservas: "Caixinhas", "Porquinhos", "Cofrinhos". */
+  nomeDasReservas: string
+  /** Saldo em conta, em centavos. Pode ser negativo, no cheque especial. */
+  saldoCentavos: number
+  /** Formato AAAA-MM-DD. null enquanto o banco nunca foi atualizado. */
+  atualizadoEm: string | null
+  reservas: Reserva[]
+  reservasCentavos: number
+  investidoCentavos: number
+  /** Saldo + reservas + investimentos. */
+  totalCentavos: number
+}
+
+export interface PainelBancos {
+  bancos: Banco[]
+  /** Somas de todos os bancos. */
+  saldoCentavos: number
+  reservasCentavos: number
+  investidoCentavos: number
+  /** Tudo junto: saldo + reservas + investimentos. */
+  patrimonioCentavos: number
+}
+
+/** O banco como foi digitado na tela. Os valores são texto, como "1.234,56". O main converte. */
+export interface BancoDigitado {
+  nome: string
+  nomeDasReservas: string
+  saldo: string
+  reservas: { nome: string; tipo: TipoReserva; valor: string }[]
+}
+
 export interface Api {
   listarContas: () => Promise<Conta[]>
   listarCategorias: () => Promise<Categoria[]>
@@ -156,4 +202,8 @@ export interface Api {
   estadoDoBackup: () => Promise<EstadoBackup>
   fazerBackupAgora: () => Promise<RespostaBackup>
   abrirPastaDeBackups: () => Promise<Resultado>
+  listarBancos: () => Promise<PainelBancos>
+  /** Com id null, cria um banco novo. */
+  salvarBanco: (id: number | null, banco: BancoDigitado) => Promise<Resultado>
+  excluirBanco: (id: number) => Promise<Resultado>
 }

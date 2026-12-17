@@ -96,7 +96,34 @@ export const migracoes: readonly Migracao[] = [
     }
     // O que já foi importado também ganha categoria.
     preencherSemCategoria(banco)
-  }
+  },
+  `
+  -- Os bancos do painel. São digitados à mão e não dependem das contas dos extratos.
+  CREATE TABLE bancos (
+    id INTEGER PRIMARY KEY,
+    nome TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK (trim(nome) <> ''),
+    nome_das_reservas TEXT NOT NULL CHECK (trim(nome_das_reservas) <> ''),
+    -- Centavos. Pode ser negativo, no cheque especial.
+    saldo_centavos INTEGER NOT NULL DEFAULT 0,
+    -- NULL até o banco ser atualizado pela primeira vez.
+    atualizado_em TEXT CHECK (atualizado_em IS date(atualizado_em))
+  ) STRICT;
+
+  CREATE TABLE reservas (
+    id INTEGER PRIMARY KEY,
+    -- Apagar o banco apaga as reservas dele.
+    banco_id INTEGER NOT NULL REFERENCES bancos (id) ON DELETE CASCADE,
+    nome TEXT NOT NULL COLLATE NOCASE CHECK (trim(nome) <> ''),
+    tipo TEXT NOT NULL CHECK (tipo IN ('reserva', 'investimento')),
+    valor_centavos INTEGER NOT NULL CHECK (valor_centavos >= 0),
+    UNIQUE (banco_id, nome)
+  ) STRICT;
+
+  INSERT INTO bancos (nome, nome_das_reservas) VALUES
+    ('Nubank', 'Caixinhas'),
+    ('Inter', 'Porquinhos'),
+    ('Mercado Pago', 'Cofrinhos');
+  `
 ]
 
 export function lerVersao(banco: DatabaseSync): number {

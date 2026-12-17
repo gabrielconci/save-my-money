@@ -5,11 +5,14 @@ import type {
   Categoria,
   Conta,
   DadosDoMes,
+  PainelBancos,
   RegraCategoria,
   RespostaRegra,
   Resultado
 } from '../compartilhado/tipos'
 import type { Backups } from './backup/backup'
+import { excluirBanco, listarBancos, salvarBanco } from './banco/bancos'
+import { validarBanco } from './bancos/validarBanco'
 import { listarCategorias } from './banco/categorias'
 import { listarContas } from './banco/contas'
 import { criarRegra, excluirRegra, listarRegras } from './banco/regras'
@@ -86,6 +89,24 @@ export function registrarIpc(banco: DatabaseSync, backups: Backups): void {
       !classificarImportada(banco, id as number, classificacao)
     ) {
       return { ok: false, erro: 'Não foi possível mudar a categoria.' }
+    }
+    return { ok: true }
+  })
+
+  ipcMain.handle('bancos:listar', (): PainelBancos => listarBancos(banco))
+
+  ipcMain.handle('bancos:salvar', (_, id: unknown, dados: unknown): Resultado => {
+    if (id !== null && !Number.isSafeInteger(id)) {
+      return { ok: false, erro: 'Este banco não existe mais.' }
+    }
+    const validacao = validarBanco(dados)
+    if (!validacao.ok) return validacao
+    return salvarBanco(banco, id as number | null, validacao.banco, hoje())
+  })
+
+  ipcMain.handle('bancos:excluir', (_, id: unknown): Resultado => {
+    if (!Number.isSafeInteger(id) || !excluirBanco(banco, id as number)) {
+      return { ok: false, erro: 'Este banco não existe mais.' }
     }
     return { ok: true }
   })
