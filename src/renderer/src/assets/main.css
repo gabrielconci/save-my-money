@@ -171,13 +171,6 @@ tr.em-edicao {
   list-style: none;
 }
 
-.resumo li {
-  display: grid;
-  grid-template-columns: 120px 1fr 120px 50px;
-  align-items: center;
-  gap: 12px;
-}
-
 .resumo .valor {
   font-variant-numeric: tabular-nums;
 }
@@ -256,4 +249,93 @@ input[type='checkbox'] {
   width: 18px;
   height: 18px;
   accent-color: var(--color-primary);
+}
+
+.resumo li button {
+  display: grid;
+  grid-template-columns: 120px 1fr 120px 50px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 8px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+
+.resumo li button.escolhida {
+  border-color: var(--color-primary);
+  background: var(--color-background);
+}
+
+.filtrando {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--color-warning);
+}
+
+th.com-filtro {
+  position: relative;
+}
+
+.cabecalho-filtro {
+  padding: 0;
+  border: none;
+  color: inherit;
+  background: none;
+  font-size: inherit;
+}
+
+.cabecalho-filtro.ativo {
+  color: var(--color-warning);
+}
+
+.janelinha {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.mini-calendario,
+.filtro-contas {
+  display: grid;
+  gap: 6px;
+}
+
+.mini-calendario .semana {
+  display: grid;
+  grid-template-columns: repeat(7, 32px);
+  gap: 4px;
+  text-align: center;
+}
+
+.mini-calendario .semana button {
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  color: var(--color-text-soft);
+}
+
+.mini-calendario .semana button.com-lancamento {
+  color: var(--color-text);
+  font-weight: bold;
+}
+
+.mini-calendario .semana button.escolhido {
+  background: var(--color-primary);
+}
+
+.filtro-contas label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

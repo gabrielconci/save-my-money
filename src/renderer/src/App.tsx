@@ -9,6 +9,7 @@ import type {
   PreviaImportacao,
   Transacao
 } from '../../compartilhado/tipos'
+import { SEM_FILTROS, type Filtros } from './filtros'
 import FormularioGasto from './components/FormularioGasto'
 import ListaTransacoes from './components/ListaTransacoes'
 import ResumoMes from './components/ResumoMes'
@@ -19,7 +20,8 @@ import TelaRegras from './components/TelaRegras'
 function App(): React.JSX.Element {
   const [contas, setContas] = useState<Conta[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
-  const [mes, setMes] = useState(() => hoje().slice(0, 7))
+  const [mes, setMesSemFiltro] = useState(() => hoje().slice(0, 7))
+  const [filtros, setFiltros] = useState<Filtros>(SEM_FILTROS)
   const [dados, setDados] = useState<DadosDoMes | null>(null)
   // Aumentar este número faz o efeito abaixo buscar o mês de novo.
   const [atualizacao, setAtualizacao] = useState(0)
@@ -53,6 +55,12 @@ function App(): React.JSX.Element {
       ignorar = true
     }
   }, [mes, atualizacao])
+
+  /** Troca o mês. O filtro de dia sai, porque aquele dia não existe no outro mês. */
+  function setMes(novo: string): void {
+    setMesSemFiltro(novo)
+    if (novo !== mes) setFiltros((atuais) => ({ ...atuais, dia: null }))
+  }
 
   function recarregar(): void {
     setAtualizacao((numero) => numero + 1)
@@ -206,8 +214,17 @@ function App(): React.JSX.Element {
 
       {dados?.mes === mes && (
         <>
-          {dados.resumo.categorias.length > 0 && <ResumoMes resumo={dados.resumo} />}
+          {dados.resumo.categorias.length > 0 && (
+            <ResumoMes
+              resumo={dados.resumo}
+              categoriaEscolhida={filtros.categoria}
+              aoEscolher={(categoria) => setFiltros({ ...filtros, categoria })}
+            />
+          )}
           <ListaTransacoes
+            mes={mes}
+            filtros={filtros}
+            aoMudarFiltros={setFiltros}
             contas={contas}
             categorias={categorias}
             transacoes={dados.transacoes}
