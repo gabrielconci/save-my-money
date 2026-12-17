@@ -2,6 +2,8 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Conta, PreviaImportacao, RespostaImportacao } from '../../compartilhado/tipos'
 import { listarContas } from '../banco/contas'
 import { preverImportacao, salvarImportacao } from '../banco/importacao'
+import { listarRegras } from '../banco/regras'
+import { escolherCategoria } from '../categorias/escolherCategoria'
 import { compararComSalvos, type LancamentoLido } from './compararComSalvos'
 import { extrairLinhasPdf } from './extrairLinhasPdf'
 import { lerFaturaNubank } from './lerFaturaNubank'
@@ -50,6 +52,16 @@ export function criarImportador(banco: DatabaseSync): Importador {
   const idDaConta = (nome: string | undefined, tipo: Conta['tipo']): number | null =>
     listarContas(banco).find((conta) => conta.nome === nome && conta.tipo === tipo)?.id ?? null
 
+  /** Sugere a categoria de cada gasto pelas regras. Entradas ficam sem categoria. */
+  function comCategorias(lancamentos: readonly LancamentoLido[]): LancamentoLido[] {
+    const regras = listarRegras(banco)
+    return lancamentos.map((lancamento) => ({
+      ...lancamento,
+      categoriaId:
+        lancamento.valorCentavos < 0 ? escolherCategoria(lancamento.descricao, regras) : null
+    }))
+  }
+
   async function lerArquivo(
     arquivo: Uint8Array
   ): Promise<{ ok: true; lido: ArquivoLido } | { ok: false; erro: string }> {
@@ -97,8 +109,8 @@ export function criarImportador(banco: DatabaseSync): Importador {
     // Sem conta escolhida, ainda não há com o que comparar.
     const comparacao =
       contaId === null
-        ? compararComSalvos(lancamentos, [])
-        : preverImportacao(banco, contaId, lancamentos)
+        ? compararComSalvos(comCategorias(lancamentos), [])
+        : preverImportacao(banco, contaId, comCategorias(lancamentos))
     if (!comparacao.ok) return comparacao
 
     let entradasCentavos = 0
@@ -163,8 +175,9 @@ export function criarImportador(banco: DatabaseSync): Importador {
       const resultado = salvarImportacao(
         banco,
         contaId,
-        lancamentos.map((lancamento) => ({
+        comCategorias(lancamentos).map((lancamento) => ({
           ...lancamento,
+          categoriaId: lancamento.categoriaId ?? null,
           transferencia: marcadas.has(lancamento.identificador)
         }))
       )

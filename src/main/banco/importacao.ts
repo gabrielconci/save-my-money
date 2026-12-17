@@ -10,6 +10,7 @@ import { emTransacao } from './emTransacao'
 
 export interface LancamentoConferido extends Lancamento {
   transferencia: boolean
+  categoriaId: number | null
 }
 
 type Previa = { ok: true; itens: ItemDaPrevia[] } | { ok: false; erro: string }
@@ -43,14 +44,24 @@ export function salvarImportacao(
 
     const inserir = banco.prepare(
       `INSERT INTO transacoes
-         (conta_id, identificador, data, descricao, valor_centavos, transferencia)
-       VALUES (?, ?, ?, ?, ?, ?)`
+         (conta_id, identificador, data, descricao, valor_centavos, transferencia, categoria_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
     )
     let novos = 0
     for (const [indice, { situacao }] of previa.itens.entries()) {
       if (situacao === 'importado') continue
-      const { identificador, data, descricao, valorCentavos, transferencia } = lancamentos[indice]
-      inserir.run(contaId, identificador, data, descricao, valorCentavos, Number(transferencia))
+      const { identificador, data, descricao, valorCentavos, transferencia, categoriaId } =
+        lancamentos[indice]
+      inserir.run(
+        contaId,
+        identificador,
+        data,
+        descricao,
+        valorCentavos,
+        Number(transferencia),
+        // Transferência e entrada não têm categoria.
+        transferencia || valorCentavos > 0 ? null : categoriaId
+      )
       novos++
     }
     return { ok: true, novos, jaImportados: lancamentos.length - novos }

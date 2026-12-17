@@ -12,6 +12,7 @@ const NUBANK = 1
 const INTER = 2
 const MERCADO_PAGO = 3
 const CARTAO_NUBANK = 4
+const ALIMENTACAO = 1
 
 const nubank = readFileSync(join(__dirname, 'fixtures', 'nubank-conta.ofx'))
 const inter = readFileSync(join(__dirname, 'fixtures', 'inter-conta.ofx'))
@@ -131,6 +132,27 @@ describe('fatura do cartão Nubank em PDF', () => {
       ['Pagamento em 15 JAN', true]
     ])
     expect(importador.escolherConta(NUBANK).ok).toBe(false)
+  })
+
+  test('sugere a categoria pelas regras e salva com ela', async () => {
+    const resposta = await importador.abrir('fatura.pdf', fatura)
+    const itens = resposta.ok ? resposta.previa.itens : []
+    expect(itens.map((item) => item.categoriaId)).toEqual([ALIMENTACAO, null, null])
+    importador.salvar(['2026-02-12/3'])
+    expect(salvas().map((t) => [t.descricao, t.categoriaId])).toEqual([
+      ['Loja Exemplo - Parcela 1/3', null],
+      ['Pagamento em 15 JAN', null],
+      ['Padaria Imaginária', ALIMENTACAO]
+    ])
+  })
+
+  test('gasto marcado como transferência na prévia é salvo sem categoria', async () => {
+    await importador.abrir('fatura.pdf', fatura)
+    importador.salvar(['2026-02-12/1', '2026-02-12/3'])
+    expect(salvas().find((t) => t.descricao === 'Padaria Imaginária')).toMatchObject({
+      transferencia: true,
+      categoriaId: null
+    })
   })
 
   test('salva no cartão e não duplica ao importar de novo', async () => {

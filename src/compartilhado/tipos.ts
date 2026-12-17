@@ -76,6 +76,8 @@ export interface ItemDaPrevia {
   pareceAnotacao: boolean
   /** Sugestão, que pode ser mudada na prévia. */
   transferencia: boolean
+  /** Categoria que as regras escolheram. Só gastos recebem; vale se não for transferência. */
+  categoriaId: number | null
 }
 
 export interface PreviaImportacao {

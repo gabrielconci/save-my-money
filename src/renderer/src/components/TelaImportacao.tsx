@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import type { Conta, PreviaImportacao } from '../../../compartilhado/tipos'
+import type { Categoria, Conta, ItemDaPrevia, PreviaImportacao } from '../../../compartilhado/tipos'
 import { formatarData, formatarValor, nomeDaConta } from '../formatar'
 
 interface Props {
   previa: PreviaImportacao
   contas: Conta[]
+  categorias: Categoria[]
   erro: string
   aoEscolherConta: (contaId: number) => void
   /** Recebe os identificadores dos lançamentos marcados como transferência. */
@@ -15,6 +16,7 @@ interface Props {
 function TelaImportacao({
   previa,
   contas,
+  categorias,
   erro,
   aoEscolherConta,
   aoSalvar,
@@ -34,6 +36,13 @@ function TelaImportacao({
     const novas = new Set(transferencias)
     if (!novas.delete(identificador)) novas.add(identificador)
     setTransferencias(novas)
+  }
+
+  /** A categoria que será salva. Transferência, entrada e o que já foi importado não mudam. */
+  function categoriaDe(item: ItemDaPrevia): string {
+    if (item.situacao === 'importado') return ''
+    if (transferencias.has(item.identificador) || item.valorCentavos > 0) return ''
+    return categorias.find(({ id }) => id === item.categoriaId)?.nome ?? 'Sem categoria'
   }
 
   async function salvar(): Promise<void> {
@@ -160,6 +169,7 @@ function TelaImportacao({
             <tr>
               <th>Data</th>
               <th>Descrição</th>
+              <th>Categoria</th>
               <th className="valor">Valor</th>
               <th>Transferência</th>
             </tr>
@@ -177,6 +187,7 @@ function TelaImportacao({
                     <span className="aviso">Parece com uma anotação sua</span>
                   )}
                 </td>
+                <td>{categoriaDe(item)}</td>
                 <td className={item.valorCentavos > 0 ? 'valor entrada' : 'valor'}>
                   {formatarValor(item.valorCentavos)}
                 </td>

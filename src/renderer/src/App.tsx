@@ -131,6 +131,7 @@ function App(): React.JSX.Element {
         <TelaImportacao
           previa={previa}
           contas={contas}
+          categorias={categorias}
           erro={erro}
           aoEscolherConta={(contaId) => abrirPrevia(window.api.escolherContaDoExtrato(contaId))}
           aoSalvar={salvarExtrato}

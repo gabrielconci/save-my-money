@@ -12,6 +12,7 @@ export interface LancamentoSalvo {
 /** Lançamento lido de um arquivo. A fatura já diz o que é transferência; o OFX, não. */
 export interface LancamentoLido extends Lancamento {
   transferencia?: boolean
+  categoriaId?: number | null
 }
 
 type Comparacao = { ok: true; itens: ItemDaPrevia[] } | { ok: false; erro: string }
@@ -56,7 +57,8 @@ export function compararComSalvos(
             anotacao.valorCentavos === valorCentavos &&
             diasEntre(anotacao.data, data) <= DIAS_DE_DIFERENCA
         ),
-      transferencia: lancamento.transferencia ?? pareceTransferencia(descricao, valorCentavos)
+      transferencia: lancamento.transferencia ?? pareceTransferencia(descricao, valorCentavos),
+      categoriaId: lancamento.categoriaId ?? null
     })
   }
 

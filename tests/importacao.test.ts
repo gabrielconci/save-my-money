@@ -99,7 +99,7 @@ describe('importar para o banco', () => {
     banco.close()
   })
 
-  const conferido = { ...pix, transferencia: false }
+  const conferido = { ...pix, transferencia: false, categoriaId: null }
 
   test('importar o mesmo arquivo duas vezes não duplica nada', () => {
     const leitura = lerOfx(readFileSync(join(__dirname, 'fixtures', 'nubank-conta.ofx')))
