@@ -14,6 +14,7 @@ import ListaTransacoes from './components/ListaTransacoes'
 import ResumoMes from './components/ResumoMes'
 import SeletorMes from './components/SeletorMes'
 import TelaImportacao from './components/TelaImportacao'
+import TelaRegras from './components/TelaRegras'
 
 function App(): React.JSX.Element {
   const [contas, setContas] = useState<Conta[]>([])
@@ -24,6 +25,7 @@ function App(): React.JSX.Element {
   const [atualizacao, setAtualizacao] = useState(0)
   const [emEdicao, setEmEdicao] = useState<Transacao | null>(null)
   const [previa, setPrevia] = useState<PreviaImportacao | null>(null)
+  const [verRegras, setVerRegras] = useState(false)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
 
@@ -141,13 +143,41 @@ function App(): React.JSX.Element {
     )
   }
 
+  if (verRegras) {
+    return (
+      <main>
+        <h1>save-my-money</h1>
+        <TelaRegras
+          categorias={categorias}
+          aoVoltar={() => {
+            setVerRegras(false)
+            // Uma regra nova pode ter dado categoria a gastos do mês.
+            recarregar()
+          }}
+        />
+      </main>
+    )
+  }
+
   return (
     <main>
       <header className="cabecalho">
         <h1>save-my-money</h1>
-        <button type="button" onClick={() => abrirPrevia(window.api.escolherExtrato())}>
-          Importar extrato ou fatura
-        </button>
+        <div className="acoes">
+          <button
+            type="button"
+            onClick={() => {
+              setErro('')
+              setAviso('')
+              setVerRegras(true)
+            }}
+          >
+            Regras de categoria
+          </button>
+          <button type="button" onClick={() => abrirPrevia(window.api.escolherExtrato())}>
+            Importar extrato ou fatura
+          </button>
+        </div>
       </header>
 
       {/* A key muda ao trocar de gasto, e o React recria o formulário já com os dados dele. */}

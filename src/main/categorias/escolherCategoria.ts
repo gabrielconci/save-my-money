@@ -1,17 +1,9 @@
+import { normalizarTexto } from '../../compartilhado/normalizarTexto'
+
 export interface Regra {
   /** Já normalizado: minúsculo, sem acento e só com letras, números e espaços simples. */
   termo: string
   categoriaId: number
-}
-
-/** "IFOOD *Restaurante  São João" vira "ifood restaurante sao joao". */
-export function normalizarTexto(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
 }
 
 /**

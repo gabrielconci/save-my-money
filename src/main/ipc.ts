@@ -1,9 +1,17 @@
 import { ipcMain } from 'electron'
 import type { DatabaseSync } from 'node:sqlite'
 import { hoje } from '../compartilhado/hoje'
-import type { Categoria, Conta, DadosDoMes, Resultado } from '../compartilhado/tipos'
+import type {
+  Categoria,
+  Conta,
+  DadosDoMes,
+  RegraCategoria,
+  RespostaRegra,
+  Resultado
+} from '../compartilhado/tipos'
 import { listarCategorias } from './banco/categorias'
 import { listarContas } from './banco/contas'
+import { criarRegra, excluirRegra, listarRegras } from './banco/regras'
 import {
   atualizarGasto,
   classificarImportada,
@@ -12,6 +20,7 @@ import {
   listarTransacoes,
   type NovaTransacao
 } from './banco/transacoes'
+import { validarRegra } from './categorias/validarRegra'
 import { validarClassificacao } from './gastos/validarClassificacao'
 import { validarGasto } from './gastos/validarGasto'
 import { registrarIpcImportacao } from './ipcImportacao'
@@ -74,6 +83,20 @@ export function registrarIpc(banco: DatabaseSync): void {
       !classificarImportada(banco, id as number, classificacao)
     ) {
       return { ok: false, erro: 'Não foi possível mudar a categoria.' }
+    }
+    return { ok: true }
+  })
+
+  ipcMain.handle('regras:listar', (): RegraCategoria[] => listarRegras(banco))
+
+  ipcMain.handle('regras:criar', (_, dados: unknown): RespostaRegra => {
+    const validacao = validarRegra(dados, idsDasCategorias())
+    return validacao.ok ? criarRegra(banco, validacao.regra) : validacao
+  })
+
+  ipcMain.handle('regras:excluir', (_, id: unknown): Resultado => {
+    if (!Number.isSafeInteger(id) || !excluirRegra(banco, id as number)) {
+      return { ok: false, erro: 'Esta regra não existe mais.' }
     }
     return { ok: true }
   })

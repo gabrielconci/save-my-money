@@ -106,6 +106,22 @@ export type RespostaImportacao =
 export type Resultado = { ok: true } | { ok: false; erro: string }
 
 /** Funções que a tela pode chamar em window.api. */
+export interface RegraCategoria {
+  id: number
+  /** Minúsculo e sem acento, como sai de normalizarTexto. */
+  termo: string
+  categoriaId: number
+}
+
+/** O que a tela envia para criar uma regra. O termo é normalizado no main. */
+export interface NovaRegra {
+  termo: string
+  categoriaId: number
+}
+
+/** preenchidos: quantos gastos sem categoria a regra nova classificou. */
+export type RespostaRegra = { ok: true; preenchidos: number } | { ok: false; erro: string }
+
 export interface Api {
   listarContas: () => Promise<Conta[]>
   listarCategorias: () => Promise<Categoria[]>
@@ -120,4 +136,7 @@ export interface Api {
   /** Recebe os identificadores dos lançamentos que são transferência. */
   salvarExtrato: (transferencias: string[]) => Promise<RespostaImportacao>
   cancelarExtrato: () => Promise<void>
+  listarRegras: () => Promise<RegraCategoria[]>
+  criarRegra: (regra: NovaRegra) => Promise<RespostaRegra>
+  excluirRegra: (id: number) => Promise<Resultado>
 }

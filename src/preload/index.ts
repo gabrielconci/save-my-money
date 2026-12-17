@@ -14,7 +14,10 @@ const api: Api = {
   escolherExtrato: () => ipcRenderer.invoke('importacao:escolherArquivo'),
   escolherContaDoExtrato: (contaId) => ipcRenderer.invoke('importacao:escolherConta', contaId),
   salvarExtrato: (transferencias) => ipcRenderer.invoke('importacao:salvar', transferencias),
-  cancelarExtrato: () => ipcRenderer.invoke('importacao:cancelar')
+  cancelarExtrato: () => ipcRenderer.invoke('importacao:cancelar'),
+  listarRegras: () => ipcRenderer.invoke('regras:listar'),
+  criarRegra: (regra) => ipcRenderer.invoke('regras:criar', regra),
+  excluirRegra: (id) => ipcRenderer.invoke('regras:excluir', id)
 }
 
 contextBridge.exposeInMainWorld('api', api)

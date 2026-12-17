@@ -2,13 +2,16 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { abrirBanco } from '../src/main/banco/abrirBanco'
 import { lerVersao, migracoes, migrar } from '../src/main/banco/migracoes'
-import { listarRegras, preencherSemCategoria } from '../src/main/banco/regras'
-import { listarTransacoes } from '../src/main/banco/transacoes'
 import {
-  escolherCategoria,
-  normalizarTexto,
-  type Regra
-} from '../src/main/categorias/escolherCategoria'
+  criarRegra,
+  excluirRegra,
+  listarRegras,
+  preencherSemCategoria
+} from '../src/main/banco/regras'
+import { validarRegra } from '../src/main/categorias/validarRegra'
+import { listarTransacoes } from '../src/main/banco/transacoes'
+import { normalizarTexto } from '../src/compartilhado/normalizarTexto'
+import { escolherCategoria, type Regra } from '../src/main/categorias/escolherCategoria'
 
 const ALIMENTACAO = 1
 const MERCADO = 2
@@ -60,7 +63,7 @@ describe('regras no banco', () => {
   })
 
   test('vêm com as regras iniciais, já normalizadas', () => {
-    const regras = listarRegras(banco)
+    const regras = listarRegras(banco).map(({ termo, categoriaId }) => ({ termo, categoriaId }))
     expect(regras).toHaveLength(32)
     expect(regras).toContainEqual({ termo: 'ifood', categoriaId: ALIMENTACAO })
     expect(regras).toContainEqual({ termo: 'mercado livre', categoriaId: COMPRAS })
@@ -104,5 +107,94 @@ describe('regras no banco', () => {
     ])
     expect(preencherSemCategoria(antigo)).toBe(0)
     antigo.close()
+  })
+})
+
+describe('validarRegra', () => {
+  const categorias = [1, 2]
+
+  test('normaliza o termo e confere a categoria', () => {
+    expect(validarRegra({ termo: '  Academia FIT! ', categoriaId: 2 }, categorias)).toEqual({
+      ok: true,
+      regra: { termo: 'academia fit', categoriaId: 2 }
+    })
+  })
+
+  test.each([
+    [null, 'Preencha'],
+    [{ termo: '', categoriaId: 1 }, 'letras ou números'],
+    [{ termo: '*** --', categoriaId: 1 }, 'letras ou números'],
+    [{ termo: 5, categoriaId: 1 }, 'letras ou números'],
+    [{ termo: 'a'.repeat(61), categoriaId: 1 }, 'no máximo 60'],
+    [{ termo: 'academia', categoriaId: 9 }, 'categoria da lista'],
+    [{ termo: 'academia', categoriaId: '1' }, 'categoria da lista'],
+    [{ termo: 'academia' }, 'categoria da lista']
+  ])('recusa %j', (dados, trecho) => {
+    const validacao = validarRegra(dados, categorias)
+    expect(validacao.ok ? '' : validacao.erro).toContain(trecho)
+  })
+})
+
+describe('criar e apagar regras', () => {
+  let banco: DatabaseSync
+
+  beforeEach(() => {
+    banco = abrirBanco(':memory:')
+  })
+
+  afterEach(() => {
+    banco.close()
+  })
+
+  function importar(identificador: string, descricao: string, categoriaId: number | null): void {
+    banco
+      .prepare(
+        `INSERT INTO transacoes (conta_id, identificador, data, descricao, valor_centavos,
+           categoria_id)
+         VALUES (4, ?, '2026-01-10', ?, -1000, ?)`
+      )
+      .run(identificador, descricao, categoriaId)
+  }
+
+  const categoriaDe = (descricao: string): number | null | undefined =>
+    listarTransacoes(banco, '2026-01').find((t) => t.descricao === descricao)?.categoriaId
+
+  test('a regra nova preenche os gastos sem categoria que combinam com ela', () => {
+    importar('a', 'Academia Fictícia', null)
+    importar('b', 'Academia Fictícia Unidade 2', null)
+    importar('c', 'Academia já classificada', COMPRAS)
+    expect(criarRegra(banco, { termo: 'academia', categoriaId: 8 })).toEqual({
+      ok: true,
+      preenchidos: 2
+    })
+    expect(categoriaDe('Academia Fictícia')).toBe(8)
+    expect(categoriaDe('Academia já classificada')).toBe(COMPRAS)
+    expect(listarRegras(banco)).toContainEqual(
+      expect.objectContaining({ termo: 'academia', categoriaId: 8 })
+    )
+  })
+
+  test('aplica só a regra nova, não as antigas', () => {
+    // Um gasto de iFood que você deixou sem categoria de propósito.
+    importar('a', 'IFOOD *Fictício', null)
+    criarRegra(banco, { termo: 'academia', categoriaId: 8 })
+    expect(categoriaDe('IFOOD *Fictício')).toBeNull()
+  })
+
+  test('recusa termo repetido', () => {
+    expect(criarRegra(banco, { termo: 'ifood', categoriaId: 2 })).toEqual({
+      ok: false,
+      erro: 'Já existe uma regra com esse termo.'
+    })
+  })
+
+  test('apagar a regra não tira a categoria dos gastos', () => {
+    importar('a', 'Academia Fictícia', null)
+    criarRegra(banco, { termo: 'academia', categoriaId: 8 })
+    const regra = listarRegras(banco).find(({ termo }) => termo === 'academia')
+    expect(excluirRegra(banco, regra?.id ?? 0)).toBe(true)
+    expect(excluirRegra(banco, regra?.id ?? 0)).toBe(false)
+    expect(listarRegras(banco).some(({ termo }) => termo === 'academia')).toBe(false)
+    expect(categoriaDe('Academia Fictícia')).toBe(8)
   })
 })
