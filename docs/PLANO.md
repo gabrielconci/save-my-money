@@ -99,7 +99,7 @@ Cada gasto entra em um só desses grupos. Bônus e PLR ficam fora da renda mensa
 
 ## Capivara
 
-Nome provisório: Capi. Ela aparece no app e responde no Telegram.
+Nome: Gertrudes. Ela aparece no app e responde no Telegram.
 
 - Reage a hábitos (anotar, revisar a semana, esperar antes de comprar), nunca ao saldo.
 - Não morre, não dá bronca e não usa culpa.
