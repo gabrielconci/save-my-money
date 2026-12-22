@@ -1,0 +1,618 @@
+/*
+ * O camaleão: cores de cada estado e as animações, todas em loop.
+ * Nas animações de SVG, transform-origin em px é um ponto da área de 200 por 200 do desenho.
+ */
+
+.camaleao {
+  --pele: #6cc070;
+  --pele-escura: #3e9a52;
+  --barriga: #cdeeb4;
+  --contorno: #1f5c35;
+
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.camaleao.amarelo {
+  --pele: #f3c64a;
+  --pele-escura: #d39b1f;
+  --barriga: #fcebb0;
+  --contorno: #6e4c06;
+}
+
+.camaleao.vermelho {
+  --pele: #e8604e;
+  --pele-escura: #b93d2d;
+  --barriga: #f9c4b6;
+  --contorno: #6d1f16;
+}
+
+/* Partes do corpo */
+
+.camaleao .pele {
+  fill: var(--pele);
+  stroke: var(--contorno);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.camaleao .barriga {
+  fill: var(--barriga);
+}
+
+.camaleao .mancha {
+  fill: var(--pele-escura);
+}
+
+.camaleao .crista,
+.camaleao .listra {
+  fill: none;
+  stroke: var(--pele-escura);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.camaleao .anel {
+  fill: none;
+  stroke: var(--pele-escura);
+  stroke-width: 2;
+}
+
+.camaleao .pupila {
+  fill: #1b1b1f;
+}
+
+.camaleao .reflexo {
+  fill: #ffffff;
+}
+
+.camaleao .palpebra {
+  fill: var(--pele-escura);
+  stroke: var(--contorno);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.camaleao .traco {
+  fill: none;
+  stroke: var(--contorno);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.camaleao .narina,
+.camaleao .boca {
+  fill: var(--contorno);
+}
+
+.camaleao .bochecha {
+  fill: #ff8fa3;
+  opacity: 0.45;
+}
+
+.camaleao .rabo-contorno,
+.camaleao .membro-contorno {
+  fill: none;
+  stroke: var(--contorno);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.camaleao .rabo-contorno {
+  stroke-width: 12.5;
+}
+
+.camaleao .membro-contorno {
+  stroke-width: 10.5;
+}
+
+.camaleao .rabo-pele,
+.camaleao .membro-pele {
+  fill: none;
+  stroke: var(--pele);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.camaleao .rabo-pele {
+  stroke-width: 7.5;
+}
+
+.camaleao .membro-pele {
+  stroke-width: 5.5;
+}
+
+.camaleao .rabo-listras {
+  fill: none;
+  stroke: var(--pele-escura);
+  stroke-width: 7.5;
+  stroke-dasharray: 2.5 7;
+}
+
+.camaleao .sombra-no-chao {
+  fill: var(--contorno);
+  opacity: 0.25;
+}
+
+/* Cenário e objetos */
+
+.camaleao .onda {
+  fill: none;
+  stroke: var(--pele);
+  stroke-width: 2;
+}
+
+.camaleao .brilho {
+  fill: #f2d24b;
+  stroke: #8a6410;
+  stroke-width: 0.8;
+}
+
+.camaleao .moita {
+  fill: #e5b23a;
+  stroke: #6e4c06;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.camaleao .folha-clara {
+  fill: #f7d766;
+  stroke: #8a6410;
+  stroke-width: 1.2;
+}
+
+.camaleao .folha-escura {
+  fill: #cf9a29;
+  stroke: #8a6410;
+  stroke-width: 1.2;
+}
+
+.camaleao .nervura {
+  fill: none;
+  stroke: #8a6410;
+  stroke-width: 1;
+}
+
+.camaleao .sinal {
+  fill: #ff9f1c;
+  stroke: var(--contorno);
+  stroke-width: 2;
+}
+
+.camaleao .vidro {
+  fill: #f4f7fa;
+  stroke: #5d6b78;
+  stroke-width: 1.8;
+}
+
+.camaleao .mercurio {
+  fill: #e53935;
+}
+
+.camaleao .marcas {
+  fill: none;
+  stroke: #5d6b78;
+  stroke-width: 1.2;
+}
+
+.camaleao .bolsa,
+.camaleao .gota {
+  fill: #8fd3ef;
+  stroke: #2c6e8a;
+  stroke-width: 2;
+}
+
+.camaleao .tampa {
+  fill: #e0e6ea;
+  stroke: #2c6e8a;
+  stroke-width: 2;
+}
+
+.camaleao .calor {
+  fill: none;
+  stroke: var(--pele);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+/* Ao trocar de estado, a cena nova aparece de leve. */
+
+.camaleao .cena {
+  transform-origin: 100px 120px;
+  animation: aparecer 0.5s ease-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* Verde: balança no rabo, respira devagar, ondas de calma e estrelinhas. */
+
+.camaleao .equilibrio {
+  transform-origin: 102px 194px;
+  animation: equilibrar 6s ease-in-out infinite;
+}
+
+@keyframes equilibrar {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.camaleao .respiracao {
+  transform-origin: 100px 165px;
+  animation: respirar 4s ease-in-out infinite;
+}
+
+@keyframes respirar {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+.camaleao .onda {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: onda 4s ease-out infinite;
+}
+
+@keyframes onda {
+  from {
+    opacity: 0.55;
+    transform: scale(0.55);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+.camaleao .brilho {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brilhar 3s ease-in-out infinite;
+}
+
+@keyframes brilhar {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Amarelo: espia e se esconde, cada olho olha para um lado, a pele imita as folhas. */
+
+.camaleao .espiar {
+  animation: espiar 5s ease-in-out infinite;
+}
+
+@keyframes espiar {
+  0%,
+  100% {
+    transform: translateY(34px);
+  }
+
+  16%,
+  70% {
+    transform: translateY(0);
+  }
+
+  84% {
+    transform: translateY(34px);
+  }
+}
+
+.camaleao .pupila-esquerda {
+  animation: olhar-esquerdo 3.2s ease-in-out infinite;
+}
+
+@keyframes olhar-esquerdo {
+  0%,
+  14% {
+    transform: translate(0, 0);
+  }
+
+  18%,
+  34% {
+    transform: translate(-4px, -2px);
+  }
+
+  38%,
+  54% {
+    transform: translate(3px, 1px);
+  }
+
+  58%,
+  74% {
+    transform: translate(-2px, 3px);
+  }
+
+  78%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.camaleao .pupila-direita {
+  animation: olhar-direito 2.6s ease-in-out infinite;
+}
+
+@keyframes olhar-direito {
+  0%,
+  10% {
+    transform: translate(0, 0);
+  }
+
+  14%,
+  40% {
+    transform: translate(4px, -1px);
+  }
+
+  44%,
+  62% {
+    transform: translate(-3px, -3px);
+  }
+
+  66%,
+  86% {
+    transform: translate(2px, 3px);
+  }
+
+  90%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.camaleao .exclamacao {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: exclamar 5s ease-out infinite;
+}
+
+@keyframes exclamar {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  18% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  22%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.camaleao .arbusto {
+  transform-origin: 100px 198px;
+  animation: farfalhar 5s ease-in-out infinite;
+}
+
+@keyframes farfalhar {
+  0%,
+  76%,
+  100% {
+    transform: rotate(0);
+  }
+
+  80% {
+    transform: rotate(1.2deg);
+  }
+
+  84% {
+    transform: rotate(-1.2deg);
+  }
+
+  88% {
+    transform: rotate(0.8deg);
+  }
+
+  92% {
+    transform: rotate(0);
+  }
+}
+
+.camaleao .camuflagem {
+  animation: camuflar 5s ease-in-out infinite;
+}
+
+@keyframes camuflar {
+  0%,
+  25% {
+    opacity: 0;
+  }
+
+  40%,
+  62% {
+    opacity: 0.9;
+  }
+
+  74%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Vermelho: treme de frio, o mercúrio sobe e desce, a bolsa de gelo balança e ele sua. */
+
+.camaleao .tremor {
+  animation: tremer 2.4s linear infinite;
+}
+
+@keyframes tremer {
+  0%,
+  45%,
+  100% {
+    transform: translateX(0);
+  }
+
+  5%,
+  15%,
+  25%,
+  35% {
+    transform: translateX(-1.5px);
+  }
+
+  10%,
+  20%,
+  30%,
+  40% {
+    transform: translateX(1.5px);
+  }
+}
+
+.camaleao .termometro {
+  transform-origin: 106px 95px;
+  animation: balancar-termometro 2.4s ease-in-out infinite;
+}
+
+@keyframes balancar-termometro {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.camaleao .mercurio {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: febre 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes febre {
+  from {
+    transform: scaleX(0.3);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.camaleao .palpebra {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: piscar-cansado 4s ease-in-out infinite;
+}
+
+@keyframes piscar-cansado {
+  0%,
+  86%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  91% {
+    transform: scaleY(2);
+  }
+
+  95% {
+    transform: scaleY(1);
+  }
+}
+
+.camaleao .gelo {
+  transform-origin: 100px 24px;
+  animation: balancar-gelo 3s ease-in-out infinite;
+}
+
+@keyframes balancar-gelo {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.camaleao .gota {
+  animation: suar 2.2s ease-in infinite;
+}
+
+@keyframes suar {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 1;
+    transform: translateY(16px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.camaleao .calor {
+  animation: calor 2.6s ease-in-out infinite;
+}
+
+@keyframes calor {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  40% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* No verde, o rabo enrolado fica sem listras, para a espiral aparecer limpa. */
+.camaleao .equilibrio .rabo-listras {
+  display: none;
+}

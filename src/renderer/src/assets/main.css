@@ -1,4 +1,5 @@
 @import './base.css';
+@import './camaleao.css';
 
 main {
   display: grid;
@@ -379,14 +380,17 @@ th.com-filtro {
 }
 
 /*
- * Tela principal. Janela estreita: o painel de bancos fica entre o cabeçalho e o formulário.
- * Janela larga: o painel vai para uma coluna à direita e acompanha a rolagem da página.
+ * Tela principal. Janela estreita: o camaleão e o painel de bancos ficam lado a lado, entre o
+ * cabeçalho e o formulário. Janela larga: os dois vão para uma coluna à direita, e o painel
+ * acompanha a rolagem da página.
  */
 .tela-principal {
+  grid-template-columns: 220px minmax(0, 1fr);
   grid-template-areas:
-    'cabecalho'
-    'painel'
-    'conteudo';
+    'cabecalho cabecalho'
+    'camaleao painel'
+    'conteudo conteudo';
+  align-items: start;
 }
 
 .tela-principal > .cabecalho {
@@ -403,13 +407,17 @@ th.com-filtro {
   grid-area: painel;
 }
 
+.tela-principal > .cartao-camaleao {
+  grid-area: camaleao;
+}
+
 @media (min-width: 1400px) {
   .tela-principal {
     grid-template-columns: minmax(0, 1fr) 360px;
     grid-template-areas:
       'cabecalho cabecalho'
+      'conteudo camaleao'
       'conteudo painel';
-    align-items: start;
     /* Os 1000 px de antes, mais o espaço entre as colunas e o painel. */
     max-width: 1432px;
   }
@@ -653,4 +661,26 @@ th.com-filtro {
 
 .apagar-banco > button {
   justify-self: start;
+}
+
+.cartao-camaleao {
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+/* O camaleão é um botão só por enquanto: o clique troca o estado. */
+.camaleao-botao {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.frase-do-camaleao {
+  font-weight: 600;
+}
+
+.dica-do-camaleao {
+  font-size: 13px;
 }

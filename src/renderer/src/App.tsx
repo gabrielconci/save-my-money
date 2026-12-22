@@ -16,6 +16,7 @@ import {
   PROXIMA_PREFERENCIA,
   type PreferenciaTema
 } from './tema'
+import Camaleao from './components/Camaleao'
 import FormularioGasto from './components/FormularioGasto'
 import JanelaBackup from './components/JanelaBackup'
 import Janelinha from './components/Janelinha'
@@ -275,7 +276,8 @@ function App({ preferenciaInicial }: { preferenciaInicial: PreferenciaTema }): R
         )}
       </div>
 
-      {/* Vem depois no código, mas o CSS o põe em cima (janela estreita) ou ao lado (larga). */}
+      {/* Vêm depois no código, mas o CSS os põe em cima (janela estreita) ou ao lado (larga). */}
+      <Camaleao />
       <PainelBancos />
     </main>
   )
